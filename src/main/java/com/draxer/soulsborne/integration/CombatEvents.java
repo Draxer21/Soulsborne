@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -13,7 +14,28 @@ import java.util.WeakHashMap;
 public final class CombatEvents {
     private CombatEvents() {}
     private static final WeakHashMap<ServerPlayer, CombatSession> SESSIONS = new WeakHashMap<>();
+    private static final WeakHashMap<ServerPlayer, ItemStack> TWO_HANDED = new WeakHashMap<>();
     private static CombatSession session(ServerPlayer p) { return SESSIONS.computeIfAbsent(p, ignored -> new CombatSession()); }
+
+    public static boolean twoHanded(ServerPlayer player) {
+        ItemStack held = TWO_HANDED.get(player);
+        if (held == null) return false;
+        if (held != player.getMainHandItem() || !player.getOffhandItem().isEmpty()) {
+            TWO_HANDED.remove(player);
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean toggleGrip(ServerPlayer player) {
+        if (twoHanded(player)) {
+            TWO_HANDED.remove(player);
+            return false;
+        }
+        if (!(player.getMainHandItem().getItem() instanceof WeaponItem) || !player.getOffhandItem().isEmpty()) return false;
+        TWO_HANDED.put(player, player.getMainHandItem());
+        return true;
+    }
     /** Placeholder weights until individual equipment definitions are registered. */
     public static double weight(ServerPlayer p) {
         double weight = 0;
@@ -47,6 +69,7 @@ public final class CombatEvents {
         PlayerData.write(p,state); return true;
     }
     public static void tick(ServerPlayer p, PlayerState state) {
+        twoHanded(p);
         var s = session(p); s.tick();
         boolean overloaded = Combat.load(weight(p),state.maxLoad()) == Combat.Load.OVERLOADED;
         if (!s.sprint(state,p.isSprinting(),overloaded)) p.setSprinting(false);
@@ -62,13 +85,14 @@ public final class CombatEvents {
                 event.setCanceled(true);
                 return;
             }
-            if (!p.isCreative() && !weapon.profile().meetsRequirements(state)) {
+            boolean twoHanded = twoHanded(p);
+            if (!p.isCreative() && !weapon.profile().meetsRequirements(state, twoHanded)) {
                 p.connection.send(new ClientboundSetActionBarTextPacket(
                     Component.translatable("message.soulsborne.weapon_requirements")));
                 event.setCanceled(true);
                 return;
             }
-            cost = weapon.profile().stamina();
+            cost = weapon.profile().staminaCost(twoHanded);
         }
         if (!session(p).attack(state, cost)) event.setCanceled(true);
         else PlayerData.write(p,state);

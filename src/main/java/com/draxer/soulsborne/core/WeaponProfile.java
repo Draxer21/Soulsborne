@@ -42,7 +42,12 @@ public record WeaponProfile(
     }
 
     public boolean meetsRequirements(PlayerState player) {
-        return requirements.entrySet().stream().allMatch(entry -> player.stat(entry.getKey()) >= entry.getValue());
+        return meetsRequirements(player, false);
+    }
+
+    public boolean meetsRequirements(PlayerState player, boolean twoHanded) {
+        return requirements.entrySet().stream()
+            .allMatch(entry -> effectiveStat(player, entry.getKey(), twoHanded) >= entry.getValue());
     }
 
     public double baseDamage() {
@@ -50,13 +55,27 @@ public record WeaponProfile(
     }
 
     public double damage(DamageType type, PlayerState player) {
+        return damage(type, player, false);
+    }
+
+    public double damage(DamageType type, PlayerState player, boolean twoHanded) {
         double multiplier = 1;
         for (var entry : scaling.entrySet()) {
             if (scalesDamage(entry.getKey(), type)) {
-                multiplier += entry.getValue().coefficient * (player.stat(entry.getKey()) - 10) / 89;
+                int level = effectiveStat(player, entry.getKey(), twoHanded);
+                multiplier += entry.getValue().coefficient * (level - 10) / 89;
             }
         }
         return damage.getOrDefault(type, 0.0) * multiplier;
+    }
+
+    public int staminaCost(boolean twoHanded) {
+        return twoHanded ? (int) Math.ceil(stamina * 1.25) : stamina;
+    }
+
+    public static int effectiveStat(PlayerState player, Stat stat, boolean twoHanded) {
+        int level = player.stat(stat);
+        return twoHanded && stat == Stat.STRENGTH ? Math.min(99, level * 3 / 2) : level;
     }
 
     private static boolean scalesDamage(Stat stat, DamageType type) {

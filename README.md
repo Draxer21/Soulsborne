@@ -5,6 +5,8 @@ Minecraft 26.2 / NeoForge 26.2.0.95 / Java 25 / ModDevGradle 2.0.150.
 
 - 16 armas en la pestaña de combate. Cada arma tiene peso, coste de aguante, alcance, cadencia, durabilidad y multiplicador crítico propios. Las dagas favorecen golpes rápidos y críticos, las lanzas ganan alcance y las armas colosales exigen más aguante y carga.
 - `/soulsborne weapon` muestra los requisitos y grados de escalado del arma en la mano principal. El servidor comprueba los requisitos antes de gastar aguante. En creativo se pueden usar todas las armas para probarlas.
+- `/soulsborne weapon grip` alterna el agarre con la mano secundaria vacía. A dos manos, la Fuerza efectiva aumenta un 50 % y el coste de aguante un 25 %, redondeado hacia arriba. Al cambiar de arma o llenar la mano secundaria se pierde el agarre. El cambio es mecánico y usa la pose de mano estándar.
+- `/soulsborne weapon reinforce` refuerza el arma en la mano principal cerca de la última hoguera visitada. Cada nivel otorga 8 % de daño de arma adicional. El coste sube de 100 a 500 almas y el nivel se guarda en la pieza hasta +5.
 - El motor calcula seis canales y grados de escalado E–S. El catálogo inicial usa daño físico. El daño de postura está definido en las fichas para integrarlo al sistema de postura.
 - Los modelos de mano y los iconos de las 16 armas son recursos nuevos del mod.
 
@@ -18,6 +20,8 @@ El GameTest de armas verifica en Minecraft que las 16 entradas estén registrada
 2. Cambia a supervivencia y ejecuta `/soulsborne weapon` con el arma colosal en mano. Con Fuerza inferior a 17, intenta golpear a una criatura. Debe aparecer el aviso y el aguante debe conservarse.
 3. Compara daga y lanza contra el mismo tipo de criatura. La daga debe recuperar su indicador de ataque antes. La lanza debe alcanzar desde más lejos. Comprueba en el HUD que golpear con la lanza consuma más aguante.
 4. En servidor dedicado repite la prueba con dos jugadores. Comprueba que su equipo, sus requisitos y el gasto de aguante sean independientes. Si hay una diferencia, guarda `logs/latest.log` y una captura o grabación con el arma, la distancia y el HUD visibles.
+5. A Fuerza 10, sube Destreza a 11 y prueba `/soulsborne weapon grip` con `soulsborne:claymore`. El arma debe pasar su requisito de Fuerza a dos manos. A una mano o con un escudo en la secundaria, debe volver a fallar.
+6. Descansa en una hoguera y refuerza una daga con al menos 100 almas. Comprueba el +1 con `/soulsborne weapon`. Cambia a una segunda daga y revisa que siga en +0. Reinicia el mundo y comprueba que cada una conserva su nivel.
 
 ## 0.0.5.1-alpha
 

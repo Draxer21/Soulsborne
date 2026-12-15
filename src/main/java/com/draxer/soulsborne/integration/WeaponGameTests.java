@@ -7,7 +7,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -17,6 +21,7 @@ public final class WeaponGameTests {
 
     static {
         TESTS.register("weapon_registry", () -> WeaponGameTests::checkRegistry);
+        TESTS.register("weapon_combat", () -> WeaponGameTests::checkCombat);
     }
 
     private WeaponGameTests() {}
@@ -28,14 +33,49 @@ public final class WeaponGameTests {
     private static void checkRegistry(GameTestHelper test) {
         for (var entry : WeaponCatalog.values()) {
             var id = Identifier.fromNamespaceAndPath("soulsborne", entry.id());
-            var item = BuiltInRegistries.ITEM.getValue(id);
+            var item = stack(entry).getItem();
             test.assertTrue(item instanceof WeaponItem, "Missing registered weapon " + id);
             var stack = new ItemStack(item);
             var range = stack.get(DataComponents.ATTACK_RANGE);
             test.assertTrue(range != null && range.maxReach() == entry.profile().reach(), "Wrong attack range for " + id);
             test.assertTrue(stack.getMaxDamage() == entry.profile().durability(), "Wrong durability for " + id);
             test.assertTrue(stack.getMaxStackSize() == 1, "Weapon must not stack: " + id);
+            test.assertTrue(WeaponItem.reinforcement(stack) == 0, "New weapon must start at +0: " + id);
+            var spare = stack.copy();
+            WeaponItem.reinforce(spare, 2);
+            test.assertTrue(WeaponItem.reinforcement(spare.copy()) == 2, "Reinforcement must travel with the stack: " + id);
+            test.assertTrue(WeaponItem.reinforcement(stack) == 0, "Reinforcement must not affect another weapon: " + id);
         }
         test.succeed();
+    }
+
+    private static void checkCombat(GameTestHelper test) {
+        var player = test.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            player.setPos(test.absoluteVec(new Vec3(1.5, 1, 1.5)));
+            var target = test.spawn(EntityType.PIG, new Vec3(1.5, 1, 2.6));
+            float health = target.getHealth();
+            int stamina = PlayerData.read(player).stamina();
+
+            player.setItemSlot(EquipmentSlot.MAINHAND, stack(WeaponCatalog.GREATSWORD));
+            player.attack(target);
+            test.assertTrue(target.getHealth() == health, "Unmet weapon requirements must prevent damage");
+            test.assertTrue(PlayerData.read(player).stamina() == stamina, "Rejected attack must preserve stamina");
+
+            player.setItemSlot(EquipmentSlot.MAINHAND, stack(WeaponCatalog.DAGGER));
+            player.attack(target);
+            test.assertTrue(target.getHealth() < health, "Eligible dagger attack must damage the target");
+            test.assertTrue(PlayerData.read(player).stamina() == stamina - WeaponCatalog.DAGGER.profile().stamina(),
+                "Accepted attack must charge the dagger's stamina cost");
+        } finally {
+            test.getLevel().getServer().getPlayerList().remove(player);
+        }
+        test.succeed();
+    }
+
+    private static ItemStack stack(WeaponCatalog entry) {
+        var id = Identifier.fromNamespaceAndPath("soulsborne", entry.id());
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(id));
     }
 }

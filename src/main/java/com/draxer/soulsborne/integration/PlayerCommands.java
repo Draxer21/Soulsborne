@@ -1,6 +1,7 @@
 package com.draxer.soulsborne.integration;
 
 import com.draxer.soulsborne.core.Stat;
+import com.draxer.soulsborne.core.WeaponProfile;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -10,7 +11,7 @@ public final class PlayerCommands {
     private PlayerCommands() {}
     public static void register(RegisterCommandsEvent event) {
         var root=Commands.literal("soulsborne");
-        root.then(Commands.literal("weapon").executes(ctx -> {
+        var weaponCommand = Commands.literal("weapon").executes(ctx -> {
             var player = ctx.getSource().getPlayerOrException();
             if (!(player.getMainHandItem().getItem() instanceof WeaponItem weapon)) {
                 player.sendSystemMessage(Component.literal("Equipa un arma de Soulsborne en la mano principal."));
@@ -18,19 +19,57 @@ public final class PlayerCommands {
             }
             var profile = weapon.profile();
             var state = PlayerData.read(player);
-            player.sendSystemMessage(player.getMainHandItem().getHoverName());
+            boolean twoHanded = CombatEvents.twoHanded(player);
+            int level = WeaponItem.reinforcement(player.getMainHandItem());
+            player.sendSystemMessage(player.getMainHandItem().getHoverName().copy().append(" +" + level));
             player.sendSystemMessage(Component.literal(
-                "Aguante " + profile.stamina() + " | Carga " + profile.weight()
+                "Aguante " + profile.staminaCost(twoHanded) + " | Carga " + profile.weight()
                     + " | Alcance " + profile.reach() + " | Velocidad " + profile.speed()));
             for (var stat : Stat.values()) {
                 Integer required = profile.requirements().get(stat);
                 if (required != null) {
-                    player.sendSystemMessage(Component.literal(stat.name() + " " + state.stat(stat) + "/" + required
-                        + " | Escalado " + profile.scaling().getOrDefault(stat, null)));
+                    var scaling = profile.scaling().get(stat);
+                    player.sendSystemMessage(Component.literal(stat.name() + " "
+                        + WeaponProfile.effectiveStat(state, stat, twoHanded) + "/" + required
+                        + " | Escalado " + (scaling == null ? "-" : scaling.name())));
                 }
             }
             return 1;
+        });
+        weaponCommand.then(Commands.literal("grip").executes(ctx -> {
+            var player = ctx.getSource().getPlayerOrException();
+            if (!(player.getMainHandItem().getItem() instanceof WeaponItem) || !player.getOffhandItem().isEmpty()) {
+                player.sendSystemMessage(Component.literal("Equipa un arma de Soulsborne y deja libre la mano secundaria."));
+                return 0;
+            }
+            boolean twoHanded = CombatEvents.toggleGrip(player);
+            player.sendSystemMessage(Component.literal(twoHanded ? "Agarre a dos manos." : "Agarre a una mano."));
+            return 1;
         }));
+        weaponCommand.then(Commands.literal("reinforce").executes(ctx -> {
+            var player = ctx.getSource().getPlayerOrException();
+            var stack = player.getMainHandItem();
+            if (!(stack.getItem() instanceof WeaponItem) || !CycleEvents.nearBonfire(player)) {
+                player.sendSystemMessage(Component.literal("Equipa un arma de Soulsborne y acércate a tu última hoguera encendida."));
+                return 0;
+            }
+            int level = WeaponItem.reinforcement(stack);
+            if (level >= WeaponItem.MAX_REINFORCEMENT) {
+                player.sendSystemMessage(Component.literal("El arma ya está reforzada al máximo."));
+                return 0;
+            }
+            var state = PlayerData.read(player);
+            long cost = WeaponItem.reinforcementCost(level);
+            if (!state.spendSouls(cost)) {
+                player.sendSystemMessage(Component.literal("Necesitas " + cost + " almas para reforzar el arma."));
+                return 0;
+            }
+            WeaponItem.reinforce(stack, level + 1);
+            PlayerData.write(player, state);
+            player.sendSystemMessage(stack.getHoverName().copy().append(" +" + (level + 1) + " | -" + cost + " almas"));
+            return 1;
+        }));
+        root.then(weaponCommand);
         root.then(Commands.literal("stats").executes(ctx->{
             var p=ctx.getSource().getPlayerOrException(); var s=PlayerData.read(p);
             p.sendSystemMessage(Component.literal("Nivel "+s.level()+" | Almas "+s.souls()+" | Siguiente nivel: "+s.levelCost()));

@@ -39,6 +39,16 @@ public class WeaponProfileTest {
         check(Math.abs(hybrid.damage(DARK, leveled) - 4.875) < 1e-8);
         check(hybrid.damage(HOLY, leveled) == 4);
         check(dagger.damage(LIGHTNING, leveled) == 0);
+
+        var claymore = WeaponCatalog.CLAYMORE.profile();
+        var trained = PlayerState.restore(new PlayerState.Snapshot(Map.of(Stat.DEXTERITY, 11), 115, 100, 60, 0));
+        check(!claymore.meetsRequirements(trained, false));
+        check(claymore.meetsRequirements(trained, true));
+        check(!claymore.meetsRequirements(player, true));
+        check(claymore.damage(PHYSICAL, trained, true) > claymore.damage(PHYSICAL, trained, false));
+        check(claymore.staminaCost(false) == 15 && claymore.staminaCost(true) == 19);
+        check(!trained.spendSouls(116) && trained.souls() == 115);
+        check(trained.spendSouls(100) && trained.souls() == 15);
         System.out.println("WeaponProfileTest OK");
     }
 

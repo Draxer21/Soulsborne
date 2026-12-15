@@ -14,10 +14,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.AttackRange;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 public final class WeaponItem extends Item {
     private static final Identifier REACH = Identifier.fromNamespaceAndPath("soulsborne", "weapon_reach");
+    private static final String REINFORCEMENT_KEY = "soulsborne_reinforcement";
+    public static final int MAX_REINFORCEMENT = 5;
     private final WeaponProfile profile;
 
     public WeaponItem(Properties properties, WeaponProfile profile) {
@@ -39,15 +42,31 @@ public final class WeaponItem extends Item {
         return profile;
     }
 
+    public static int reinforcement(ItemStack stack) {
+        var customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) return 0;
+        return Math.clamp(customData.copyTag().getIntOr(REINFORCEMENT_KEY, 0), 0, MAX_REINFORCEMENT);
+    }
+
+    static long reinforcementCost(int current) {
+        return 100L * (current + 1);
+    }
+
+    static void reinforce(ItemStack stack, int level) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(REINFORCEMENT_KEY, level));
+    }
+
     @Override
     public float getAttackDamageBonus(Entity target, float damage, DamageSource source) {
         if (!(source.getEntity() instanceof ServerPlayer player)) return 0;
 
         var state = PlayerData.read(player);
-        double extra = 0;
+        boolean twoHanded = CombatEvents.twoHanded(player);
+        double total = 0;
         for (var type : profile.damage().keySet()) {
-            extra += profile.damage(type, state) - profile.damage().get(type);
+            total += profile.damage(type, state, twoHanded);
         }
+        double extra = total * (1 + 0.08 * reinforcement(player.getMainHandItem())) - profile.baseDamage();
         float charge = player.getAttackStrengthScale(0.5f);
         return (float) (extra * (0.2 + 0.8 * charge * charge));
     }
