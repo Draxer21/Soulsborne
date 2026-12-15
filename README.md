@@ -1,0 +1,51 @@
+# Soulsborne: Shattered Realms
+Minecraft 26.2 / NeoForge 26.2.0.95 / Java 25 / ModDevGradle 2.0.150.
+
+## Integración experimental
+Datos RPG en NBT persistente de NeoForge, copia al reaparecer, regeneración por tick del servidor, recompensa por matar Monster (2.5 almas por HP máximo, mínimo 10 y máximo 10000), indicador actionbar cada segundo, comandos de consulta y mejora. Las almas se conservan al morir hasta implementar marcadores recuperables. La salud calculada, el gasto en combate y el peso todavía no alteran Minecraft. No hay paquetes personalizados ni HUD gráfico. La actionbar puede competir con otros mods. Las mejoras están permitidas en cualquier lugar temporalmente.
+
+## Compilar y probar
+Instalar JDK 25 y Gradle compatible o copiar wrapper del MDK oficial https://github.com/NeoForgeMDKs/MDK-26.2-ModDevGradle. Ejecutar `gradle build`, `gradle runClient`. No incluye wrapper ni JAR. No se ha compilado contra NeoForge en este entorno (Java 21, sin Gradle). Las firmas de integración requieren verificación en el juego.
+
+1. Crear mundo y matar zombis; comprobar el saldo en `/soulsborne stats`.
+2. Con 115 almas o más, ejecutar `/soulsborne upgrade endurance` y comprobar nivel y coste.
+3. Salir y volver a entrar; comprobar persistencia de atributos y almas.
+4. Morir y reaparecer; comprobar que no se pierdan atributos ni almas y se restauren ST/FP.
+5. Cambiar dimensión y probar con dos jugadores: datos deben ser independientes.
+
+## Pruebas Java independientes
+`javac -d out src/main/java/com/draxer/soulsborne/core/*.java tests/*.java`
+`java -ea -cp out CoreTest` y `java -ea -cp out PersistenceTest`.
+Ambas pasaron; no prueban NBT, eventos ni red de Minecraft.
+
+## Pendiente
+Rodamiento con entrada y validación de servidor, daño y gasto de aguante, modificadores de atributos vanilla, sincronización para HUD gráfico, hogueras y recuperación de almas, armas, enemigos. Balance provisional, sin recursos propietarios.
+
+## 0.0.3-alpha — combate experimental
+
+- `/soulsborne dodge forward|back|left|right`: command-driven roll; grounded players only.
+- Server-side transient roll state, attack cooldown (6 ticks), stamina costs (6 unarmed, 10 held item), sprint drain (3 per 5 ticks), and directional impulse.
+- Entity-sourced damage cancellation during roll i-frames; environmental damage without an entity source remains active.
+- Placeholder equipment weights: head 4, chest 12, legs 8, feet 4, each hand 5. Other slots ignored.
+- Blocking cost exists in the standalone engine but is not hooked to shield events. No custom animation or keybind yet.
+- Java 21 standalone tests: CoreTest, PersistenceTest, CombatSessionTest passed. Full NeoForge build and in-game behavior remain unverified; Java 25 and dependencies are required. No Gradle wrapper or JAR included.
+- In-game smoke test: use dodge commands in four directions, compare empty and equipped load, check stamina and damage during roll, test sprint exhaustion and attack cooldown. Check multiplayer movement synchronization and compatibility with other event listeners.
+
+## v0.0.4-alpha — Soul cycle
+- Shift + right-click with empty main hand on a lit vanilla campfire or soul campfire to rest. Rest heals, restores ST/FP, refills three Estus charges and saves the last checkpoint coordinates.
+- `/soulsborne estus` consumes a charge and heals 8 HP if injured. No physical flask item yet.
+- Death replaces the previous remnant, including when carrying zero souls. Recovery is automatic once per second within three blocks in the same dimension, or manual via `/soulsborne recover`. `/soulsborne remnant` shows coordinates. No rendered marker yet.
+- Upgrades require proximity to the last rested lit campfire. Checkpoint does not yet change respawn or enable travel. Rest does not reset mobs.
+- Integration is uncompiled against NeoForge; core tests run with Java 21. Verify NBT and clone event behavior, block interaction and dimension identifier API in the target version.
+
+## 0.0.5-alpha — HUD y controles
+- HUD superior izquierdo con HP reales de Minecraft, FP, ST, almas, nivel, Estus y carga.
+- R: rodar según teclas de movimiento (sin dirección: atrás; prioridad longitudinal).
+- G: Estus. H: mostrar/ocultar HUD durante la sesión. Teclas reasignables.
+- Paquetes propios: estado cada cinco ticks, acciones limitadas a una cada cuatro ticks y validadas por el servidor. Cliente y servidor deben tener el mod.
+- HUD no sustituye corazones vanilla. Posición fija; fijación de objetivos y configuración persistente pendientes.
+- Pruebas Java independientes: CoreTest, PersistenceTest, CombatSessionTest, SoulCycleTest, HudStateTest (ejecutar con -ea). Integración NeoForge no compilada: entorno Java 21, sin Gradle instalado. Se requiere JDK 25 y Gradle compatible con ModDevGradle; no se incluye wrapper. Ejecutar gradle build y gradle runClient para verificar; probar también servidor dedicado con dos clientes.
+- Verificar R en cuatro direcciones, G con salud completa y baja, H, F1, reconexión, muerte y cambio de dimensión; comprobar rechazo de solicitudes repetidas y ausencia de HUD en servidores sin sincronización. Los controles y paquetes requieren pruebas reales.
+
+## CI — Java 25
+El workflow `.github/workflows/build.yml` ejecuta las cinco pruebas independientes con aserciones y compila con Gradle 9.2.1, la versión del wrapper del MDK 26.2 consultado. Si el build pasa, publica el JAR como artefacto en Actions. No implica pruebas dentro del juego. Se requiere la primera ejecución para confirmar compatibilidad.

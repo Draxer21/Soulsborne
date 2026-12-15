@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="soulsborne"
+version="0.0.5-alpha"
+displayName="Soulsborne: Shattered Realms"
+description="A modular Soulsborne-inspired combat and progression system."
+[[dependencies.soulsborne]]
+modId="neoforge"
+type="required"
+versionRange="[26.2.0.95,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.soulsborne]]
+modId="minecraft"
+type="required"
+versionRange="[26.2]"
+ordering="NONE"
+side="BOTH"
