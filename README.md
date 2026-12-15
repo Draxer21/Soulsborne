@@ -1,6 +1,12 @@
 # Soulsborne: Shattered Realms
 Minecraft 26.2 / NeoForge 26.2.0.95 / Java 25 / ModDevGradle 2.0.150.
 
+## 0.0.5.1-alpha
+
+- El modo espectador bloquea el rodamiento y Estus tanto con teclas como con comandos.
+- Estus gasta una carga solo si el jugador recupera salud. Conserva las cargas si la salud ya está al máximo o si se cancela la curación.
+- Para probar en Minecraft, ejecuta `/soulsborne dodge forward` y `/soulsborne estus` en modo espectador. En supervivencia, verifica que Estus cure hasta 8 HP y gaste una sola carga. Si otro mod cancela la curación, el contador de Estus debe conservar su valor.
+
 ## Integración experimental
 Datos RPG en NBT persistente de NeoForge, copia al reaparecer, regeneración por tick del servidor, recompensa por matar Monster (2.5 almas por HP máximo, mínimo 10 y máximo 10000), indicador actionbar cada segundo, comandos de consulta y mejora. Las almas se conservan al morir hasta implementar marcadores recuperables. La salud calculada, el gasto en combate y el peso todavía no alteran Minecraft. No hay paquetes personalizados ni HUD gráfico. La actionbar puede competir con otros mods. Las mejoras están permitidas en cualquier lugar temporalmente.
 

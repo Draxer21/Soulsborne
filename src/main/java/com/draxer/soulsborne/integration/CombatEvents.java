@@ -23,7 +23,7 @@ public final class CombatEvents {
         return weight;
     }
     public static boolean dodge(ServerPlayer p, String direction) {
-        if (!p.isAlive() || p.isPassenger() || !p.onGround() || p.isInWater()) return false;
+        if (!p.isAlive() || p.isSpectator() || p.isPassenger() || !p.onGround() || p.isInWater()) return false;
         var forward = Vec3.directionFromRotation(0, p.getYRot());
         var right = new Vec3(-forward.z, 0, forward.x);
         Vec3 vector = switch (direction) {

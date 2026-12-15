@@ -27,11 +27,16 @@ public final class CycleEvents {
         e.setCancellationResult(InteractionResult.SUCCESS);e.setCanceled(true);
     }
     public static int drink(ServerPlayer p){
-        if(!p.isAlive())return 0;
-        var cycle=CycleData.read(p);
-        if(!cycle.drink(p.getHealth()<p.getMaxHealth()))return 0;
-        p.heal(8);CycleData.write(p,cycle);
-        p.sendSystemMessage(Component.literal("Estus: "+cycle.charges()));return 1;
+        if (!p.isAlive() || p.isSpectator()) return 0;
+        var cycle = CycleData.read(p);
+        float healthBefore = p.getHealth();
+        if (healthBefore >= p.getMaxHealth() || cycle.charges() == 0) return 0;
+
+        p.heal(8);
+        if (!cycle.drink(p.getHealth() > healthBefore)) return 0;
+        CycleData.write(p, cycle);
+        p.sendSystemMessage(Component.literal("Estus: " + cycle.charges()));
+        return 1;
     }
     public static int recover(ServerPlayer p){
         if(!p.isAlive())return 0;
