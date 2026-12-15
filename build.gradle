@@ -1,1 +1,20 @@
-plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.150' }\ngroup = 'com.draxer.soulsborne'\nversion = '0.0.5.1-alpha'\njava.toolchain.languageVersion = JavaLanguageVersion.of(25)\nneoForge {\n    version = '26.2.0.95'\n    runs {\n        client { client() }\n        server {\n            server()\n            gameDirectory = project.file('runs/server')\n            programArgument '--nogui'\n        }\n    }\n    mods { soulsborne { sourceSet(sourceSets.main) } }\n}\n\ntasks.named('runServer', JavaExec) {\n    standardInput = System.in\n}\n
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.150' }
+group = 'com.draxer.soulsborne'
+version = '0.0.5.1-alpha'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+neoForge {
+    version = '26.2.0.95'
+    runs {
+        client { client() }
+        server {
+            server()
+            gameDirectory = project.file('runs/server')
+            programArgument '--nogui'
+        }
+    }
+    mods { soulsborne { sourceSet(sourceSets.main) } }
+}
+
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
+}
