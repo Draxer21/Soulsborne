@@ -10,6 +10,27 @@ public final class PlayerCommands {
     private PlayerCommands() {}
     public static void register(RegisterCommandsEvent event) {
         var root=Commands.literal("soulsborne");
+        root.then(Commands.literal("weapon").executes(ctx -> {
+            var player = ctx.getSource().getPlayerOrException();
+            if (!(player.getMainHandItem().getItem() instanceof WeaponItem weapon)) {
+                player.sendSystemMessage(Component.literal("Equipa un arma de Soulsborne en la mano principal."));
+                return 0;
+            }
+            var profile = weapon.profile();
+            var state = PlayerData.read(player);
+            player.sendSystemMessage(player.getMainHandItem().getHoverName());
+            player.sendSystemMessage(Component.literal(
+                "Aguante " + profile.stamina() + " | Carga " + profile.weight()
+                    + " | Alcance " + profile.reach() + " | Velocidad " + profile.speed()));
+            for (var stat : Stat.values()) {
+                Integer required = profile.requirements().get(stat);
+                if (required != null) {
+                    player.sendSystemMessage(Component.literal(stat.name() + " " + state.stat(stat) + "/" + required
+                        + " | Escalado " + profile.scaling().getOrDefault(stat, null)));
+                }
+            }
+            return 1;
+        }));
         root.then(Commands.literal("stats").executes(ctx->{
             var p=ctx.getSource().getPlayerOrException(); var s=PlayerData.read(p);
             p.sendSystemMessage(Component.literal("Nivel "+s.level()+" | Almas "+s.souls()+" | Siguiente nivel: "+s.levelCost()));

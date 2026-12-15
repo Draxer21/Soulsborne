@@ -2,8 +2,11 @@ package com.draxer.soulsborne.integration;
 
 import com.draxer.soulsborne.core.*;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import java.util.WeakHashMap;
 
@@ -15,9 +18,11 @@ public final class CombatEvents {
     public static double weight(ServerPlayer p) {
         double weight = 0;
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
-            if (!p.getItemBySlot(slot).isEmpty()) weight += switch (slot.name()) {
+            var stack = p.getItemBySlot(slot);
+            if (!stack.isEmpty()) weight += switch (slot.name()) {
                 case "HEAD" -> 4; case "CHEST" -> 12; case "LEGS" -> 8; case "FEET" -> 4;
-                case "MAINHAND", "OFFHAND" -> 5; default -> 0;
+                case "MAINHAND", "OFFHAND" -> stack.getItem() instanceof WeaponItem weapon ? weapon.profile().weight() : 5;
+                default -> 0;
             };
         }
         return weight;
@@ -49,8 +54,31 @@ public final class CombatEvents {
     public static void attack(AttackEntityEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || event.isCanceled()) return;
         var state = PlayerData.read(p);
-        if (!session(p).attack(state, p.getMainHandItem().isEmpty()? 6 : 10)) event.setCanceled(true);
+        var stack = p.getMainHandItem();
+        int cost = stack.isEmpty() ? 6 : 10;
+        if (stack.getItem() instanceof WeaponItem weapon) {
+            if (!event.getTarget().isAttackable()
+                || !p.isWithinAttackRange(stack, event.getTarget().getBoundingBox(), 0)) {
+                event.setCanceled(true);
+                return;
+            }
+            if (!p.isCreative() && !weapon.profile().meetsRequirements(state)) {
+                p.connection.send(new ClientboundSetActionBarTextPacket(
+                    Component.translatable("message.soulsborne.weapon_requirements")));
+                event.setCanceled(true);
+                return;
+            }
+            cost = weapon.profile().stamina();
+        }
+        if (!session(p).attack(state, cost)) event.setCanceled(true);
         else PlayerData.write(p,state);
+    }
+
+    public static void critical(CriticalHitEvent event) {
+        if (event.isCriticalHit() && event.getEntity() instanceof ServerPlayer player
+            && player.getMainHandItem().getItem() instanceof WeaponItem weapon) {
+            event.setDamageMultiplier(event.getDamageMultiplier() * weapon.profile().critical() / 1.5f);
+        }
     }
     public static void damage(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;

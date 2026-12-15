@@ -1,1 +1,23 @@
-{"key.category.soulsborne.controls":"Soulsborne","key.soulsborne.dodge":"Rodar","key.soulsborne.estus":"Beber Estus","key.soulsborne.hud":"Mostrar u ocultar HUD"}
+{
+  "key.category.soulsborne.controls": "Soulsborne",
+  "key.soulsborne.dodge": "Rodar",
+  "key.soulsborne.estus": "Beber Estus",
+  "key.soulsborne.hud": "Mostrar u ocultar HUD",
+  "item.soulsborne.dagger": "Daga",
+  "item.soulsborne.bandits_knife": "Cuchillo de bandido",
+  "item.soulsborne.longsword": "Espada larga",
+  "item.soulsborne.broadsword": "Espada ancha",
+  "item.soulsborne.claymore": "Claymore",
+  "item.soulsborne.bastard_sword": "Espada bastarda",
+  "item.soulsborne.zweihander": "Zweihander",
+  "item.soulsborne.greatsword": "Espada colosal",
+  "item.soulsborne.uchigatana": "Uchigatana",
+  "item.soulsborne.nagakiba": "Nagakiba",
+  "item.soulsborne.spear": "Lanza",
+  "item.soulsborne.partisan": "Partisana",
+  "item.soulsborne.battle_axe": "Hacha de batalla",
+  "item.soulsborne.hand_axe": "Hacha de mano",
+  "item.soulsborne.mace": "Maza",
+  "item.soulsborne.morning_star": "Lucero del alba",
+  "message.soulsborne.weapon_requirements": "No cumples los requisitos del arma. Usa /soulsborne weapon."
+}

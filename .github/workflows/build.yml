@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir -p out
           javac -d out src/main/java/com/draxer/soulsborne/core/*.java tests/*.java
-          for test in CoreTest PersistenceTest CombatSessionTest SoulCycleTest HudStateTest; do
+          for test in CoreTest PersistenceTest CombatSessionTest SoulCycleTest HudStateTest WeaponProfileTest; do
             java -ea -cp out "$test"
           done
       - name: Build NeoForge mod

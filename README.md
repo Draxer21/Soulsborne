@@ -1,6 +1,22 @@
 # Soulsborne: Shattered Realms
 Minecraft 26.2 / NeoForge 26.2.0.95 / Java 25 / ModDevGradle 2.0.150.
 
+## 0.0.6-alpha · Primera integración de armas
+
+- 16 armas en la pestaña de combate. Cada arma tiene peso, coste de aguante, alcance, cadencia, durabilidad y multiplicador crítico propios. Las dagas favorecen golpes rápidos y críticos, las lanzas ganan alcance y las armas colosales exigen más aguante y carga.
+- `/soulsborne weapon` muestra los requisitos y grados de escalado del arma en la mano principal. El servidor comprueba los requisitos antes de gastar aguante. En creativo se pueden usar todas las armas para probarlas.
+- El motor calcula seis canales y grados de escalado E–S. El catálogo inicial usa daño físico. El daño de postura está definido en las fichas para integrarlo al sistema de postura.
+- Los modelos de mano y los iconos de las 16 armas son recursos nuevos del mod.
+
+### Compilar y probar esta versión
+
+En Windows ejecuta `.\gradlew.bat build` y `.\gradlew.bat runClient` desde un JDK 25. En Linux o macOS usa `./gradlew`. El Wrapper fija Gradle 9.2.1. GitHub Actions ejecuta las pruebas Java, compila el JAR y arranca un servidor dedicado local antes de publicar el artefacto. El JAR va en `mods/` en un perfil NeoForge 26.2.0.95.
+
+1. Crea un mundo de pruebas con comandos y usa `/give @s soulsborne:dagger`, `/give @s soulsborne:spear` y `/give @s soulsborne:greatsword`. Comprueba que los iconos aparezcan en el inventario y al equiparlos.
+2. Cambia a supervivencia y ejecuta `/soulsborne weapon` con el arma colosal en mano. Con Fuerza inferior a 17, intenta golpear a una criatura. Debe aparecer el aviso y el aguante debe conservarse.
+3. Compara daga y lanza contra el mismo tipo de criatura. La daga debe recuperar su indicador de ataque antes. La lanza debe alcanzar desde más lejos. Comprueba en el HUD que golpear con la lanza consuma más aguante.
+4. En servidor dedicado repite la prueba con dos jugadores. Comprueba que su equipo, sus requisitos y el gasto de aguante sean independientes. Si hay una diferencia, guarda `logs/latest.log` y una captura o grabación con el arma, la distancia y el HUD visibles.
+
 ## 0.0.5.1-alpha
 
 - El modo espectador bloquea el rodamiento y Estus tanto con teclas como con comandos.
