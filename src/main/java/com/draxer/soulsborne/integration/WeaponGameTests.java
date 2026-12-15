@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -54,7 +54,7 @@ public final class WeaponGameTests {
         try {
             player.setGameMode(GameType.SURVIVAL);
             player.setPos(test.absoluteVec(new Vec3(1.5, 1, 1.5)));
-            var target = test.spawn(EntityType.PIG, new Vec3(1.5, 1, 2.6));
+            var target = test.spawn(EntityTypes.PIG, new Vec3(1.5, 1, 2.6));
             float health = target.getHealth();
             int stamina = PlayerData.read(player).stamina();
 
