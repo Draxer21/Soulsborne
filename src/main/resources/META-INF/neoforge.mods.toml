@@ -3,7 +3,7 @@ loaderVersion="[1,)"
 license="All Rights Reserved"
 [[mods]]
 modId="soulsborne"
-version="0.0.5-alpha"
+version="0.0.5.1-alpha"
 displayName="Soulsborne: Shattered Realms"
 description="A modular Soulsborne-inspired combat and progression system."
 [[dependencies.soulsborne]]
