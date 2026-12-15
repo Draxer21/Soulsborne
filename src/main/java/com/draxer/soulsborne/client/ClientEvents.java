@@ -12,7 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid="soulsborne",value=Dist.CLIENT)
 public final class ClientEvents {
@@ -35,11 +35,11 @@ public final class ClientEvents {
         if(dodge==null)return;
         boolean roll=false,drink=false,toggle=false;
         while(dodge.consumeClick())roll=true;while(estus.consumeClick())drink=true;while(hud.consumeClick())toggle=!toggle;
-        if(mc.player==null||mc.screen!=null||mc.getConnection()==null||state==null||age>40)return;
+        if(mc.player==null||mc.gui.screen()!=null||mc.getConnection()==null||state==null||age>40)return;
         if(toggle)visible=!visible;
         var o=mc.options;
-        if(roll){String dir=HudState.direction(o.keyUp.isDown(),o.keyDown.isDown(),o.keyLeft.isDown(),o.keyRight.isDown());int code=switch(dir){case "forward"->0;case "back"->1;case "left"->2;default->3;};PacketDistributor.sendToServer(new Packets.Action(code));}
-        else if(drink)PacketDistributor.sendToServer(new Packets.Action(4));
+        if(roll){String dir=HudState.direction(o.keyUp.isDown(),o.keyDown.isDown(),o.keyLeft.isDown(),o.keyRight.isDown());int code=switch(dir){case "forward"->0;case "back"->1;case "left"->2;default->3;};ClientPacketDistributor.sendToServer(new Packets.Action(code));}
+        else if(drink)ClientPacketDistributor.sendToServer(new Packets.Action(4));
     }
     @SubscribeEvent public static void render(RenderGuiEvent.Post e){
         var mc=Minecraft.getInstance();var s=state;if(!visible||s==null||age>40||mc.player==null||mc.gui.hud.isHidden())return;

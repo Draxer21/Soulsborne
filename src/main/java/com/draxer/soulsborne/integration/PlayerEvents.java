@@ -37,6 +37,6 @@ public final class PlayerEvents {
         PlayerData.write(player,state);
     }
     public static void show(ServerPlayer p,PlayerState s) {
-        p.displayClientMessage(Component.literal("Nv. "+s.level()+" | ST "+s.stamina()+"/"+s.maxStamina()+" | FP "+s.focus()+"/"+s.maxFocus()+" | Almas "+s.souls()+" | Estus "+CycleData.read(p).charges()),true);
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket(Component.literal("Nv. "+s.level()+" | ST "+s.stamina()+"/"+s.maxStamina()+" | FP "+s.focus()+"/"+s.maxFocus()+" | Almas "+s.souls()+" | Estus "+CycleData.read(p).charges())));
     }
 }
