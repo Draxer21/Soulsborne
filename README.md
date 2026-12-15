@@ -12,6 +12,8 @@ Minecraft 26.2 / NeoForge 26.2.0.95 / Java 25 / ModDevGradle 2.0.150.
 
 En Windows ejecuta `.\gradlew.bat build` y `.\gradlew.bat runClient` desde un JDK 25. En Linux o macOS usa `./gradlew`. El Wrapper fija Gradle 9.2.1. GitHub Actions ejecuta las pruebas Java, compila el JAR y arranca un servidor dedicado local antes de publicar el artefacto. El JAR va en `mods/` en un perfil NeoForge 26.2.0.95.
 
+El GameTest de armas verifica en Minecraft que las 16 entradas estén registradas y tengan los componentes esperados de alcance, durabilidad y tamaño de pila.
+
 1. Crea un mundo de pruebas con comandos y usa `/give @s soulsborne:dagger`, `/give @s soulsborne:spear` y `/give @s soulsborne:greatsword`. Comprueba que los iconos aparezcan en el inventario y al equiparlos.
 2. Cambia a supervivencia y ejecuta `/soulsborne weapon` con el arma colosal en mano. Con Fuerza inferior a 17, intenta golpear a una criatura. Debe aparecer el aviso y el aguante debe conservarse.
 3. Compara daga y lanza contra el mismo tipo de criatura. La daga debe recuperar su indicador de ataque antes. La lanza debe alcanzar desde más lejos. Comprueba en el HUD que golpear con la lanza consuma más aguante.

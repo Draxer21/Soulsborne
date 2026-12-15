@@ -49,6 +49,12 @@ jobs:
           done
           cat build/server-smoke.log
           exit 1
+      - name: Run weapon GameTests
+        timeout-minutes: 8
+        run: |
+          mkdir -p runs/game-tests
+          printf 'eula=true\n' > runs/game-tests/eula.txt
+          ./gradlew --no-daemon runGameTestServer --stacktrace
       - uses: actions/upload-artifact@v4
         if: always()
         with:

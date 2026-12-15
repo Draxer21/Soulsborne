@@ -7,6 +7,7 @@ import com.draxer.soulsborne.integration.*;
 public final class Soulsborne {
     public Soulsborne(net.neoforged.bus.api.IEventBus modBus) {
         WeaponItems.register(modBus);
+        WeaponGameTests.register(modBus);
         modBus.addListener(com.draxer.soulsborne.network.Packets::register);
         NeoForge.EVENT_BUS.addListener(PlayerEvents::tick);
         NeoForge.EVENT_BUS.addListener(CycleEvents::interact);

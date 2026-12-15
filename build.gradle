@@ -11,6 +11,11 @@ neoForge {
             gameDirectory = project.file('runs/server')
             programArgument '--nogui'
         }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('runs/game-tests')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'soulsborne'
+        }
     }
     mods { soulsborne { sourceSet(sourceSets.main) } }
 }
