@@ -1,6 +1,8 @@
 package com.draxer.soulsborne.integration;
 
 import com.draxer.soulsborne.core.WeaponCatalog;
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class WeaponGameTests {
@@ -50,27 +53,24 @@ public final class WeaponGameTests {
     }
 
     private static void checkCombat(GameTestHelper test) {
-        var player = test.makeMockServerPlayerInLevel();
-        try {
-            player.setGameMode(GameType.SURVIVAL);
-            player.setPos(test.absoluteVec(new Vec3(1.5, 1, 1.5)));
-            var target = test.spawn(EntityTypes.PIG, new Vec3(1.5, 1, 2.6));
-            float health = target.getHealth();
-            int stamina = PlayerData.read(player).stamina();
+        var player = new FakePlayer(test.getLevel(), new GameProfile(UUID.randomUUID(), "weapon-test"));
+        player.setGameMode(GameType.SURVIVAL);
+        test.assertTrue(player.gameMode() == GameType.SURVIVAL, "Test player must use survival rules");
+        player.setPos(test.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        var target = test.spawn(EntityTypes.PIG, new Vec3(1.5, 1, 2.6));
+        float health = target.getHealth();
+        int stamina = PlayerData.read(player).stamina();
 
-            player.setItemSlot(EquipmentSlot.MAINHAND, stack(WeaponCatalog.GREATSWORD));
-            player.attack(target);
-            test.assertTrue(target.getHealth() == health, "Unmet weapon requirements must prevent damage");
-            test.assertTrue(PlayerData.read(player).stamina() == stamina, "Rejected attack must preserve stamina");
+        player.setItemSlot(EquipmentSlot.MAINHAND, stack(WeaponCatalog.GREATSWORD));
+        player.attack(target);
+        test.assertTrue(target.getHealth() == health, "Unmet weapon requirements must prevent damage");
+        test.assertTrue(PlayerData.read(player).stamina() == stamina, "Rejected attack must preserve stamina");
 
-            player.setItemSlot(EquipmentSlot.MAINHAND, stack(WeaponCatalog.DAGGER));
-            player.attack(target);
-            test.assertTrue(target.getHealth() < health, "Eligible dagger attack must damage the target");
-            test.assertTrue(PlayerData.read(player).stamina() == stamina - WeaponCatalog.DAGGER.profile().stamina(),
-                "Accepted attack must charge the dagger's stamina cost");
-        } finally {
-            test.getLevel().getServer().getPlayerList().remove(player);
-        }
+        player.setItemSlot(EquipmentSlot.MAINHAND, stack(WeaponCatalog.DAGGER));
+        player.attack(target);
+        test.assertTrue(target.getHealth() < health, "Eligible dagger attack must damage the target");
+        test.assertTrue(PlayerData.read(player).stamina() == stamina - WeaponCatalog.DAGGER.profile().stamina(),
+            "Accepted attack must charge the dagger's stamina cost");
         test.succeed();
     }
 
