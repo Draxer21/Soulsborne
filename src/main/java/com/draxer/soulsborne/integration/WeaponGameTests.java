@@ -1,5 +1,6 @@
 package com.draxer.soulsborne.integration;
 
+import com.draxer.soulsborne.core.WeaponAffinity;
 import com.draxer.soulsborne.core.WeaponCatalog;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
@@ -48,6 +49,15 @@ public final class WeaponGameTests {
             WeaponItem.reinforce(spare, 2);
             test.assertTrue(WeaponItem.reinforcement(spare.copy()) == 2, "Reinforcement must travel with the stack: " + id);
             test.assertTrue(WeaponItem.reinforcement(stack) == 0, "Reinforcement must not affect another weapon: " + id);
+
+            WeaponItem.setAffinity(spare, WeaponAffinity.FIRE);
+            var copied = spare.copy();
+            test.assertTrue(WeaponItem.affinity(copied) == WeaponAffinity.FIRE, "Affinity must travel with the stack: " + id);
+            test.assertTrue(WeaponItem.reinforcement(copied) == 2, "Applying affinity must preserve reinforcement: " + id);
+            test.assertTrue(WeaponItem.affinity(stack) == WeaponAffinity.STANDARD, "Affinity must stay on one stack: " + id);
+            WeaponItem.setAffinity(copied, WeaponAffinity.STANDARD);
+            test.assertTrue(WeaponItem.affinity(copied) == WeaponAffinity.STANDARD, "Clearing affinity must restore standard: " + id);
+            test.assertTrue(WeaponItem.reinforcement(copied) == 2, "Clearing affinity must preserve reinforcement: " + id);
         }
         test.succeed();
     }

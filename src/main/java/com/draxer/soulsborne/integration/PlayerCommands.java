@@ -1,11 +1,13 @@
 package com.draxer.soulsborne.integration;
 
 import com.draxer.soulsborne.core.Stat;
+import com.draxer.soulsborne.core.WeaponAffinity;
 import com.draxer.soulsborne.core.WeaponProfile;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import java.util.Locale;
+import java.util.StringJoiner;
 
 public final class PlayerCommands {
     private PlayerCommands() {}
@@ -25,6 +27,13 @@ public final class PlayerCommands {
             player.sendSystemMessage(Component.literal(
                 "Aguante " + profile.staminaCost(twoHanded) + " | Carga " + profile.weight()
                     + " | Alcance " + profile.reach() + " | Velocidad " + profile.speed()));
+            var affinity = WeaponItem.affinity(player.getMainHandItem());
+            var damage = new StringJoiner(" | ", "Afinidad " + affinity.id() + " | ", "");
+            for (var type : WeaponProfile.DamageType.values()) {
+                double value = weapon.damage(type, state, twoHanded, affinity, level);
+                if (value > 0) damage.add(String.format(Locale.ROOT, "%s %.2f", type, value));
+            }
+            player.sendSystemMessage(Component.literal(damage.toString()));
             for (var stat : Stat.values()) {
                 Integer required = profile.requirements().get(stat);
                 if (required != null) {
@@ -69,6 +78,36 @@ public final class PlayerCommands {
             player.sendSystemMessage(stack.getHoverName().copy().append(" +" + (level + 1) + " | -" + cost + " almas"));
             return 1;
         }));
+        var affinityCommand = Commands.literal("affinity");
+        for (var affinity : WeaponAffinity.values()) {
+            affinityCommand.then(Commands.literal(affinity.id()).executes(ctx -> {
+                var player = ctx.getSource().getPlayerOrException();
+                var stack = player.getMainHandItem();
+                if (!(stack.getItem() instanceof WeaponItem weapon) || !CycleEvents.nearBonfire(player)) {
+                    player.sendSystemMessage(Component.literal("Equipa un arma de Soulsborne cerca de tu última hoguera encendida."));
+                    return 0;
+                }
+                if (WeaponItem.affinity(stack) == affinity) {
+                    player.sendSystemMessage(Component.literal("El arma ya tiene esa afinidad."));
+                    return 0;
+                }
+                if (affinity != WeaponAffinity.STANDARD
+                    && !weapon.profile().damage().containsKey(WeaponProfile.DamageType.PHYSICAL)) {
+                    player.sendSystemMessage(Component.literal("El arma necesita daño físico para aplicar esa afinidad."));
+                    return 0;
+                }
+                var state = PlayerData.read(player);
+                if (!state.spendSouls(affinity.cost())) {
+                    player.sendSystemMessage(Component.literal("Necesitas " + affinity.cost() + " almas para cambiar la afinidad."));
+                    return 0;
+                }
+                WeaponItem.setAffinity(stack, affinity);
+                PlayerData.write(player, state);
+                player.sendSystemMessage(Component.literal("Afinidad del arma: " + affinity.id()));
+                return 1;
+            }));
+        }
+        weaponCommand.then(affinityCommand);
         root.then(weaponCommand);
         root.then(Commands.literal("stats").executes(ctx->{
             var p=ctx.getSource().getPlayerOrException(); var s=PlayerData.read(p);

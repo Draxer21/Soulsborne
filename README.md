@@ -7,8 +7,11 @@ Minecraft 26.2 / NeoForge 26.2.0.95 / Java 25 / ModDevGradle 2.0.150.
 - `/soulsborne weapon` muestra los requisitos y grados de escalado del arma en la mano principal. El servidor comprueba los requisitos antes de gastar aguante. En creativo se pueden usar todas las armas para probarlas.
 - `/soulsborne weapon grip` alterna el agarre con la mano secundaria vacía. A dos manos, la Fuerza efectiva aumenta un 50 % y el coste de aguante un 25 %, redondeado hacia arriba. Al cambiar de arma o llenar la mano secundaria se pierde el agarre. El cambio es mecánico y usa la pose de mano estándar.
 - `/soulsborne weapon reinforce` refuerza el arma en la mano principal cerca de la última hoguera visitada. Cada nivel otorga 8 % de daño de arma adicional. El coste sube de 100 a 500 almas y el nivel se guarda en la pieza hasta +5.
-- El motor calcula seis canales y grados de escalado E–S. El catálogo inicial usa daño físico. El daño de postura está definido en las fichas para integrarlo al sistema de postura.
+- El motor calcula seis canales y grados de escalado E–S. El catálogo inicial parte con daño físico y se puede infundir en una hoguera. El daño de postura está definido en las fichas para integrarlo al sistema de postura.
 - Los modelos de mano y los iconos de las 16 armas son recursos nuevos del mod.
+
+- `/soulsborne weapon affinity standard|magic|fire|lightning|holy|dark` cambia la afinidad de la pieza equipada en la última hoguera encendida. Aplicar una afinidad elemental cuesta 150 almas y volver a estándar es gratis. Los refuerzos se conservan.
+- Las afinidades convierten el 35 % del daño físico base con una eficiencia del 90 % y escalado B. Magia escala con Inteligencia, fuego y sagrado con Fe, eléctrico con Destreza y oscuro con Arcano. `/soulsborne weapon` muestra el desglose por canal a carga completa, antes de la mitigación. El golpe aplica la suma mediante el daño cuerpo a cuerpo de Minecraft. Las resistencias específicas por elemento quedan pendientes.
 
 ### Compilar y probar esta versión
 

@@ -22,6 +22,10 @@ public record WeaponProfile(
         Scaling(double coefficient) {
             this.coefficient = coefficient;
         }
+
+        public double bonus(int level) {
+            return coefficient * (level - 10) / 89;
+        }
     }
 
     private static final Set<Stat> WEAPON_STATS =
@@ -63,7 +67,7 @@ public record WeaponProfile(
         for (var entry : scaling.entrySet()) {
             if (scalesDamage(entry.getKey(), type)) {
                 int level = effectiveStat(player, entry.getKey(), twoHanded);
-                multiplier += entry.getValue().coefficient * (level - 10) / 89;
+                multiplier += entry.getValue().bonus(level);
             }
         }
         return damage.getOrDefault(type, 0.0) * multiplier;

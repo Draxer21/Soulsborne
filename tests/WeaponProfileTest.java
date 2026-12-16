@@ -49,6 +49,14 @@ public class WeaponProfileTest {
         check(claymore.staminaCost(false) == 15 && claymore.staminaCost(true) == 19);
         check(!trained.spendSouls(116) && trained.souls() == 115);
         check(trained.spendSouls(100) && trained.souls() == 15);
+        check(WeaponAffinity.fromId("unknown") == WeaponAffinity.STANDARD);
+        check(WeaponAffinity.fromId("lightning") == WeaponAffinity.LIGHTNING);
+        check(Math.abs(WeaponAffinity.MAGIC.damage(dagger, PHYSICAL, player, false) - 2.275) < 1e-8);
+        check(Math.abs(WeaponAffinity.MAGIC.damage(dagger, MAGIC, player, false) - 1.1025) < 1e-8);
+        check(Math.abs(WeaponAffinity.MAGIC.damage(dagger, MAGIC, leveled, false) - 1.65375) < 1e-8);
+        check(WeaponAffinity.MAGIC.damage(dagger, HOLY, leveled, false) == 0);
+        check(WeaponAffinity.MAGIC.damage(hybrid, FIRE, leveled, false) == hybrid.damage(FIRE, leveled));
+        check(WeaponAffinity.STANDARD.damage(hybrid, MAGIC, leveled, false) == hybrid.damage(MAGIC, leveled));
         System.out.println("WeaponProfileTest OK");
     }
 

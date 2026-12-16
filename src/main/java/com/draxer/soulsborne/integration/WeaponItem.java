@@ -1,5 +1,7 @@
 package com.draxer.soulsborne.integration;
 
+import com.draxer.soulsborne.core.PlayerState;
+import com.draxer.soulsborne.core.WeaponAffinity;
 import com.draxer.soulsborne.core.WeaponProfile;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -20,6 +22,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 public final class WeaponItem extends Item {
     private static final Identifier REACH = Identifier.fromNamespaceAndPath("soulsborne", "weapon_reach");
     private static final String REINFORCEMENT_KEY = "soulsborne_reinforcement";
+    private static final String AFFINITY_KEY = "soulsborne_affinity";
     public static final int MAX_REINFORCEMENT = 5;
     private final WeaponProfile profile;
 
@@ -48,6 +51,27 @@ public final class WeaponItem extends Item {
         return Math.clamp(customData.copyTag().getIntOr(REINFORCEMENT_KEY, 0), 0, MAX_REINFORCEMENT);
     }
 
+    static WeaponAffinity affinity(ItemStack stack) {
+        var customData = stack.get(DataComponents.CUSTOM_DATA);
+        return customData == null ? WeaponAffinity.STANDARD
+            : WeaponAffinity.fromId(customData.copyTag().getStringOr(AFFINITY_KEY, ""));
+    }
+
+    static void setAffinity(ItemStack stack, WeaponAffinity affinity) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+            if (affinity == WeaponAffinity.STANDARD) {
+                tag.remove(AFFINITY_KEY);
+            } else {
+                tag.putString(AFFINITY_KEY, affinity.id());
+            }
+        });
+    }
+
+    double damage(WeaponProfile.DamageType type, PlayerState player, boolean twoHanded,
+        WeaponAffinity affinity, int reinforcement) {
+        return affinity.damage(profile, type, player, twoHanded) * (1 + 0.08 * reinforcement);
+    }
+
     static long reinforcementCost(int current) {
         return 100L * (current + 1);
     }
@@ -62,11 +86,14 @@ public final class WeaponItem extends Item {
 
         var state = PlayerData.read(player);
         boolean twoHanded = CombatEvents.twoHanded(player);
+        var held = player.getMainHandItem();
+        var affinity = affinity(held);
+        int reinforcement = reinforcement(held);
         double total = 0;
-        for (var type : profile.damage().keySet()) {
-            total += profile.damage(type, state, twoHanded);
+        for (var type : WeaponProfile.DamageType.values()) {
+            total += damage(type, state, twoHanded, affinity, reinforcement);
         }
-        double extra = total * (1 + 0.08 * reinforcement(player.getMainHandItem())) - profile.baseDamage();
+        double extra = total - profile.baseDamage();
         float charge = player.getAttackStrengthScale(0.5f);
         return (float) (extra * (0.2 + 0.8 * charge * charge));
     }
