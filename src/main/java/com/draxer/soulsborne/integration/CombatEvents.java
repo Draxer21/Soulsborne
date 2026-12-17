@@ -79,6 +79,7 @@ public final class CombatEvents {
         var state = PlayerData.read(p);
         var stack = p.getMainHandItem();
         int cost = stack.isEmpty() ? 6 : 10;
+        var attack = WeaponAttack.LIGHT;
         if (stack.getItem() instanceof WeaponItem weapon) {
             if (!event.getTarget().isAttackable()
                 || !p.isWithinAttackRange(stack, event.getTarget().getBoundingBox(), 0)) {
@@ -93,8 +94,9 @@ public final class CombatEvents {
                 return;
             }
             cost = weapon.profile().staminaCost(twoHanded);
+            attack = WeaponAttack.forInput(p.isShiftKeyDown(), p.getAttackStrengthScale(0.5f));
         }
-        if (!session(p).attack(state, cost)) event.setCanceled(true);
+        if (!session(p).attack(state, cost, attack)) event.setCanceled(true);
         else PlayerData.write(p,state);
     }
 

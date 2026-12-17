@@ -2,6 +2,7 @@ package com.draxer.soulsborne.integration;
 
 import com.draxer.soulsborne.core.PlayerState;
 import com.draxer.soulsborne.core.WeaponAffinity;
+import com.draxer.soulsborne.core.WeaponAttack;
 import com.draxer.soulsborne.core.WeaponProfile;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
@@ -96,8 +97,9 @@ public final class WeaponItem extends Item {
                 total += channelDamage * WeaponResistances.multiplier(target, type);
             }
         }
-        double extra = total - profile.baseDamage();
         float charge = player.getAttackStrengthScale(0.5f);
+        var attack = WeaponAttack.forInput(player.isShiftKeyDown(), charge);
+        double extra = total * attack.damageMultiplier() - profile.baseDamage();
         return (float) (extra * (0.2 + 0.8 * charge * charge));
     }
 

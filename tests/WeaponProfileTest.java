@@ -57,6 +57,17 @@ public class WeaponProfileTest {
         check(WeaponAffinity.MAGIC.damage(dagger, HOLY, leveled, false) == 0);
         check(WeaponAffinity.MAGIC.damage(hybrid, FIRE, leveled, false) == hybrid.damage(FIRE, leveled));
         check(WeaponAffinity.STANDARD.damage(hybrid, MAGIC, leveled, false) == hybrid.damage(MAGIC, leveled));
+        check(WeaponAttack.forInput(true, 1) == WeaponAttack.HEAVY);
+        check(WeaponAttack.forInput(false, 1) == WeaponAttack.LIGHT);
+        check(WeaponAttack.forInput(true, 0.99f) == WeaponAttack.LIGHT);
+        var heavySession = new CombatSession();
+        var heavyPlayer = new PlayerState();
+        check(heavySession.attack(heavyPlayer, 7, WeaponAttack.HEAVY));
+        check(heavyPlayer.stamina() == 89);
+        for (int i = 0; i < 11; i++) heavySession.tick();
+        check(!heavySession.attack(heavyPlayer, 7));
+        heavySession.tick();
+        check(heavySession.attack(heavyPlayer, 7));
         System.out.println("WeaponProfileTest OK");
     }
 

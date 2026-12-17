@@ -28,6 +28,7 @@ public final class WeaponGameTests {
         TESTS.register("weapon_registry", () -> WeaponGameTests::checkRegistry);
         TESTS.register("weapon_combat", () -> WeaponGameTests::checkCombat);
         TESTS.register("elemental_resistances", () -> WeaponGameTests::checkElementalResistances);
+        TESTS.register("heavy_attack", () -> WeaponGameTests::checkHeavyAttack);
     }
 
     private WeaponGameTests() {}
@@ -109,6 +110,56 @@ public final class WeaponGameTests {
         test.assertTrue(weapon.getAttackDamageBonus(zombie, 6, source) > weapon.getAttackDamageBonus(pig, 6, source),
             "Undead must be more vulnerable to holy damage");
         test.succeed();
+    }
+
+    private static void checkHeavyAttack(GameTestHelper test) {
+        var light = testAttacker(test, false, 1);
+        var heavy = testAttacker(test, true, 1);
+        var early = testAttacker(test, true, 0.5f);
+        var exhausted = testAttacker(test, true, 1);
+
+        var lightTarget = test.spawn(EntityTypes.PIG, new Vec3(1.5, 1, 2.5));
+        var heavyTarget = test.spawn(EntityTypes.PIG, new Vec3(2.5, 1, 2.5));
+        var earlyTarget = test.spawn(EntityTypes.PIG, new Vec3(0.5, 1, 2.5));
+        var exhaustedTarget = test.spawn(EntityTypes.PIG, new Vec3(1.5, 1, 0.5));
+        float lightHealth = lightTarget.getHealth();
+        float heavyHealth = heavyTarget.getHealth();
+        float exhaustedHealth = exhaustedTarget.getHealth();
+        int cost = WeaponCatalog.DAGGER.profile().stamina();
+        int stamina = PlayerData.read(light).stamina();
+        var tired = PlayerData.read(exhausted);
+        tired.spendStamina(stamina - cost);
+        PlayerData.write(exhausted, tired);
+
+        light.attack(lightTarget);
+        heavy.attack(heavyTarget);
+        early.attack(earlyTarget);
+        exhausted.attack(exhaustedTarget);
+
+        test.assertTrue(lightTarget.getHealth() < lightHealth, "Charged light attack must land");
+        test.assertTrue(heavyHealth - heavyTarget.getHealth() > lightHealth - lightTarget.getHealth(),
+            "Heavy hit must cause more damage than charged light hit");
+        test.assertTrue(PlayerData.read(light).stamina() == stamina - cost, "Light attack must charge the normal cost");
+        test.assertTrue(PlayerData.read(heavy).stamina() == stamina - (int) Math.ceil(cost * 1.5),
+            "Heavy attack must charge extra stamina");
+        test.assertTrue(PlayerData.read(early).stamina() == stamina - cost, "Early crouched hit must count as light");
+        test.assertTrue(exhaustedTarget.getHealth() == exhaustedHealth && PlayerData.read(exhausted).stamina() == cost,
+            "Heavy attack with insufficient stamina must be rejected without spending stamina");
+        test.succeed();
+    }
+
+    private static FakePlayer testAttacker(GameTestHelper test, boolean crouching, float charge) {
+        var player = new FakePlayer(test.getLevel(), new GameProfile(UUID.randomUUID(), "attack-test")) {
+            @Override
+            public float getAttackStrengthScale(float partialTick) {
+                return charge;
+            }
+        };
+        player.setGameMode(GameType.SURVIVAL);
+        player.setShiftKeyDown(crouching);
+        player.setPos(test.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        player.setItemSlot(EquipmentSlot.MAINHAND, stack(WeaponCatalog.DAGGER));
+        return player;
     }
 
     private static ItemStack stack(WeaponCatalog entry) {
