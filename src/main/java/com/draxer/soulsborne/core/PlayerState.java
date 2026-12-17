@@ -19,7 +19,12 @@ public final class PlayerState {
     public long levelCost() { long l=level(); return 100+15*l*l; }
     public void award(long amount) { if(amount<0) throw new IllegalArgumentException(); souls=amount>Long.MAX_VALUE-souls?Long.MAX_VALUE:souls+amount; }
     public long dropSouls() { long amount=souls; souls=0; return amount; }
-    public boolean upgrade(Stat stat) { if(stat(stat)>=99 || souls<levelCost()) return false; souls-=levelCost(); stats.merge(stat,1,Integer::sum); return true; }
+    public boolean spendSouls(long amount) {
+        if (amount < 0 || souls < amount) return false;
+        souls -= amount;
+        return true;
+    }
+    public boolean upgrade(Stat stat) { if(stat(stat)>=99 || !spendSouls(levelCost())) return false; stats.merge(stat,1,Integer::sum); return true; }
     public boolean spendStamina(int amount) { if(amount<0 || stamina<amount) return false; stamina-=amount; regenDelay=20; return true; }
     public boolean spendFocus(int amount) { if(amount<0 || focus<amount) return false; focus-=amount; return true; }
     public void tick() { if(regenDelay>0) regenDelay--; else stamina=Math.min(maxStamina(),stamina+2); }

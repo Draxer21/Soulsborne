@@ -16,17 +16,51 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.2.1'
       - name: Test standalone engine
         run: |
           mkdir -p out
           javac -d out src/main/java/com/draxer/soulsborne/core/*.java tests/*.java
-          for test in CoreTest PersistenceTest CombatSessionTest SoulCycleTest HudStateTest; do
+          for test in CoreTest PersistenceTest CombatSessionTest SoulCycleTest HudStateTest WeaponProfileTest; do
             java -ea -cp out "$test"
           done
       - name: Build NeoForge mod
-        run: gradle --no-daemon build --stacktrace
+        run: ./gradlew --no-daemon build --stacktrace
+      - name: Smoke test dedicated server
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          mkdir -p runs/server
+          printf 'eula=true\n' > runs/server/eula.txt
+          printf 'server-ip=127.0.0.1\nserver-port=0\nlevel-type=minecraft:flat\n' > runs/server/server.properties
+          mkfifo build/server.stdin
+          exec 3<>build/server.stdin
+          ./gradlew --no-daemon runServer <&3 >build/server-smoke.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for ((attempt=0; attempt<240; attempt++)); do
+            if grep -qE 'Done \([0-9.]+s\)!' build/server-smoke.log; then
+              printf 'stop\n' >&3
+              wait "$server" || { cat build/server-smoke.log; exit 1; }
+              grep -F 'soulsborne' build/server-smoke.log
+              exit 0
+            fi
+            kill -0 "$server" 2>/dev/null || break
+            sleep 1
+          done
+          cat build/server-smoke.log
+          exit 1
+      - name: Run weapon GameTests
+        timeout-minutes: 8
+        run: |
+          mkdir -p runs/game-tests
+          printf 'eula=true\n' > runs/game-tests/eula.txt
+          ./gradlew --no-daemon runGameTestServer --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-smoke-log
+          path: build/server-smoke.log
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: soulsborne-jar

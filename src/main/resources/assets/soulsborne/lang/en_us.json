@@ -1,1 +1,23 @@
-{"key.category.soulsborne.controls":"Soulsborne","key.soulsborne.dodge":"Dodge","key.soulsborne.estus":"Drink Estus","key.soulsborne.hud":"Toggle HUD"}
+{
+  "key.category.soulsborne.controls": "Soulsborne",
+  "key.soulsborne.dodge": "Dodge",
+  "key.soulsborne.estus": "Drink Estus",
+  "key.soulsborne.hud": "Toggle HUD",
+  "item.soulsborne.dagger": "Dagger",
+  "item.soulsborne.bandits_knife": "Bandit's Knife",
+  "item.soulsborne.longsword": "Longsword",
+  "item.soulsborne.broadsword": "Broadsword",
+  "item.soulsborne.claymore": "Claymore",
+  "item.soulsborne.bastard_sword": "Bastard Sword",
+  "item.soulsborne.zweihander": "Zweihander",
+  "item.soulsborne.greatsword": "Greatsword",
+  "item.soulsborne.uchigatana": "Uchigatana",
+  "item.soulsborne.nagakiba": "Nagakiba",
+  "item.soulsborne.spear": "Spear",
+  "item.soulsborne.partisan": "Partisan",
+  "item.soulsborne.battle_axe": "Battle Axe",
+  "item.soulsborne.hand_axe": "Hand Axe",
+  "item.soulsborne.mace": "Mace",
+  "item.soulsborne.morning_star": "Morning Star",
+  "message.soulsborne.weapon_requirements": "Weapon requirements not met. Use /soulsborne weapon."
+}
