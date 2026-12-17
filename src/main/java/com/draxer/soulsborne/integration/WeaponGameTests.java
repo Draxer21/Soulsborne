@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -29,6 +30,7 @@ public final class WeaponGameTests {
         TESTS.register("weapon_combat", () -> WeaponGameTests::checkCombat);
         TESTS.register("elemental_resistances", () -> WeaponGameTests::checkElementalResistances);
         TESTS.register("heavy_attack", () -> WeaponGameTests::checkHeavyAttack);
+        TESTS.register("light_combo", () -> WeaponGameTests::checkLightCombo);
     }
 
     private WeaponGameTests() {}
@@ -146,6 +148,38 @@ public final class WeaponGameTests {
         test.assertTrue(exhaustedTarget.getHealth() == exhaustedHealth && PlayerData.read(exhausted).stamina() == cost,
             "Heavy attack with insufficient stamina must be rejected without spending stamina");
         test.succeed();
+    }
+
+    private static void checkLightCombo(GameTestHelper test) {
+        var player = testAttacker(test, false, 1);
+        var target = test.spawn(EntityTypes.PIG, new Vec3(1.5, 1, 2.5));
+        var other = test.spawn(EntityTypes.PIG, new Vec3(2.5, 1, 2.5));
+        float first = comboHit(player, target, 12);
+        float second = comboHit(player, target, 12);
+        float third = comboHit(player, target, 12);
+        test.assertTrue(first > 0 && Math.abs(first - second) < 1e-5, "First two light hits must deal normal damage");
+        test.assertTrue(third > second, "Third confirmed light hit must gain the finisher bonus");
+
+        float restart = comboHit(player, target, 12);
+        test.assertTrue(Math.abs(restart - first) < 1e-5, "Finisher must reset the sequence");
+        comboHit(player, target, 12);
+        float switched = comboHit(player, other, 12);
+        test.assertTrue(Math.abs(switched - first) < 1e-5, "Changing target must reset the sequence");
+        comboHit(player, other, 30);
+        float expired = comboHit(player, other, 12);
+        test.assertTrue(Math.abs(expired - first) < 1e-5, "Combo must expire when hits are too far apart");
+        test.succeed();
+    }
+
+    private static float comboHit(FakePlayer player, LivingEntity target, int wait) {
+        target.invulnerableTime = 0;
+        float health = target.getHealth();
+        player.attack(target);
+        for (int tick = 0; tick < wait; tick++) {
+            player.tickCount++;
+            CombatEvents.tick(player, PlayerData.read(player));
+        }
+        return health - target.getHealth();
     }
 
     private static FakePlayer testAttacker(GameTestHelper test, boolean crouching, float charge) {

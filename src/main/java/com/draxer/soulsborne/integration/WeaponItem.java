@@ -99,7 +99,7 @@ public final class WeaponItem extends Item {
         }
         float charge = player.getAttackStrengthScale(0.5f);
         var attack = WeaponAttack.forInput(player.isShiftKeyDown(), charge);
-        double extra = total * attack.damageMultiplier() - profile.baseDamage();
+        double extra = total * attack.damageMultiplier() * WeaponCombos.multiplier(player, target) - profile.baseDamage();
         return (float) (extra * (0.2 + 0.8 * charge * charge));
     }
 

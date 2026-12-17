@@ -25,6 +25,8 @@ Las resistencias iniciales se pueden ampliar con etiquetas de tipos de entidad e
 
 - Para dar un golpe pesado, agáchate y ataca con el indicador de ataque lleno. El golpe aplica un 35 % más de daño de arma por un 50 % más de aguante, redondeado hacia arriba, y tiene un mínimo de 12 ticks de recuperación. Un ataque antes de llenar el indicador se procesa como golpe ligero, incluso al agacharte. Si falta aguante para un pesado, el golpe se cancela.
 
+- Encadena tres golpes ligeros con el indicador lleno, la misma arma y el mismo objetivo. Los dos primeros deben quitar salud para habilitar el tercero, que causa un 25 % más de daño de arma. Tras cada golpe hay una ventana de una recarga de arma más 12 ticks. Rodar, cambiar de arma u objetivo, o ejecutar un golpe pesado reinicia la cadena.
+
 ### Compilar y probar esta versión
 
 En Windows ejecuta `.\gradlew.bat build` y `.\gradlew.bat runClient` desde un JDK 25. En Linux o macOS usa `./gradlew`. El Wrapper fija Gradle 9.2.1. GitHub Actions ejecuta las pruebas Java, compila el JAR y arranca un servidor dedicado local antes de publicar el artefacto. El JAR va en `mods/` en un perfil NeoForge 26.2.0.95.

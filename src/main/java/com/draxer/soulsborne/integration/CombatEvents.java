@@ -63,6 +63,7 @@ public final class CombatEvents {
         double speed = switch (Combat.load(w,state.maxLoad())) {
             case LIGHT -> 0.95; case MEDIUM -> 0.75; case HEAVY -> 0.45; default -> 0;
         };
+        WeaponCombos.clear(p);
         p.setSprinting(false);
         p.setDeltaMovement(vector.scale(speed).add(0, 0.12, 0));
         p.hurtMarked = true;
@@ -70,6 +71,7 @@ public final class CombatEvents {
     }
     public static void tick(ServerPlayer p, PlayerState state) {
         twoHanded(p);
+        WeaponCombos.tick(p);
         var s = session(p); s.tick();
         boolean overloaded = Combat.load(weight(p),state.maxLoad()) == Combat.Load.OVERLOADED;
         if (!s.sprint(state,p.isSprinting(),overloaded)) p.setSprinting(false);
@@ -96,8 +98,12 @@ public final class CombatEvents {
             cost = weapon.profile().staminaCost(twoHanded);
             attack = WeaponAttack.forInput(p.isShiftKeyDown(), p.getAttackStrengthScale(0.5f));
         }
-        if (!session(p).attack(state, cost, attack)) event.setCanceled(true);
-        else PlayerData.write(p,state);
+        if (!session(p).attack(state, cost, attack)) {
+            event.setCanceled(true);
+        } else {
+            PlayerData.write(p, state);
+            WeaponCombos.begin(p, event.getTarget(), attack);
+        }
     }
 
     public static void critical(CriticalHitEvent event) {
