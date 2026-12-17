@@ -11,7 +11,17 @@ Minecraft 26.2 / NeoForge 26.2.0.95 / Java 25 / ModDevGradle 2.0.150.
 - Los modelos de mano y los iconos de las 16 armas son recursos nuevos del mod.
 
 - `/soulsborne weapon affinity standard|magic|fire|lightning|holy|dark` cambia la afinidad de la pieza equipada en la última hoguera encendida. Aplicar una afinidad elemental cuesta 150 almas y volver a estándar es gratis. Los refuerzos se conservan.
-- Las afinidades convierten el 35 % del daño físico base con una eficiencia del 90 % y escalado B. Magia escala con Inteligencia, fuego y sagrado con Fe, eléctrico con Destreza y oscuro con Arcano. `/soulsborne weapon` muestra el desglose por canal a carga completa, antes de la mitigación. El golpe aplica la suma mediante el daño cuerpo a cuerpo de Minecraft. Las resistencias específicas por elemento quedan pendientes.
+- Las afinidades convierten el 35 % del daño físico base con una eficiencia del 90 % y escalado B. Magia escala con Inteligencia, fuego y sagrado con Fe, eléctrico con Destreza y oscuro con Arcano. `/soulsborne weapon` muestra el desglose por canal a carga completa, antes de la mitigación. El servidor ajusta cada canal según el tipo de criatura y aplica la suma en un solo golpe. La armadura y el bloqueo de Minecraft se procesan después.
+
+Las resistencias iniciales se pueden ampliar con etiquetas de tipos de entidad en un datapack.
+
+| Criatura | Canal | Efecto en el canal |
+| --- | --- | --- |
+| Blaze, cubo de magma, ghast y strider | Fuego | −65 % |
+| Bruja e ilusionista | Magia | −35 % |
+| Wither y esqueleto del Wither | Oscuro | −40 % |
+| Guardián y guardián anciano | Eléctrico | +25 % |
+| No muertos de la etiqueta de Minecraft | Sagrado | +30 % |
 
 ### Compilar y probar esta versión
 

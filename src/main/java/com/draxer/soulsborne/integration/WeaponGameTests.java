@@ -2,6 +2,7 @@ package com.draxer.soulsborne.integration;
 
 import com.draxer.soulsborne.core.WeaponAffinity;
 import com.draxer.soulsborne.core.WeaponCatalog;
+import com.draxer.soulsborne.core.WeaponProfile.DamageType;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -26,6 +27,7 @@ public final class WeaponGameTests {
     static {
         TESTS.register("weapon_registry", () -> WeaponGameTests::checkRegistry);
         TESTS.register("weapon_combat", () -> WeaponGameTests::checkCombat);
+        TESTS.register("elemental_resistances", () -> WeaponGameTests::checkElementalResistances);
     }
 
     private WeaponGameTests() {}
@@ -81,6 +83,31 @@ public final class WeaponGameTests {
         test.assertTrue(target.getHealth() < health, "Eligible dagger attack must damage the target");
         test.assertTrue(PlayerData.read(player).stamina() == stamina - WeaponCatalog.DAGGER.profile().stamina(),
             "Accepted attack must charge the dagger's stamina cost");
+        test.succeed();
+    }
+
+    private static void checkElementalResistances(GameTestHelper test) {
+        var player = new FakePlayer(test.getLevel(), new GameProfile(UUID.randomUUID(), "element-test"));
+        var pig = test.spawn(EntityTypes.PIG, new Vec3(1.5, 1, 1.5));
+        var blaze = test.spawn(EntityTypes.BLAZE, new Vec3(2.5, 1, 1.5));
+        var zombie = test.spawn(EntityTypes.ZOMBIE, new Vec3(3.5, 1, 1.5));
+        var stack = stack(WeaponCatalog.LONGSWORD);
+        player.setItemSlot(EquipmentSlot.MAINHAND, stack);
+        var weapon = (WeaponItem) stack.getItem();
+        var source = player.damageSources().playerAttack(player);
+
+        test.assertTrue(weapon.getAttackDamageBonus(pig, 6, source) == weapon.getAttackDamageBonus(blaze, 6, source),
+            "Fire resistance must leave standard melee damage unchanged");
+        WeaponItem.setAffinity(stack, WeaponAffinity.FIRE);
+        double fire = weapon.damage(DamageType.FIRE, PlayerData.read(player), false, WeaponAffinity.FIRE, 0);
+        float charge = player.getAttackStrengthScale(0.5f);
+        double expectedReduction = fire * 0.65 * (0.2 + 0.8 * charge * charge);
+        double actualReduction = weapon.getAttackDamageBonus(pig, 6, source) - weapon.getAttackDamageBonus(blaze, 6, source);
+        test.assertTrue(Math.abs(actualReduction - expectedReduction) < 1e-5, "Fire resistance must reduce only fire");
+
+        WeaponItem.setAffinity(stack, WeaponAffinity.HOLY);
+        test.assertTrue(weapon.getAttackDamageBonus(zombie, 6, source) > weapon.getAttackDamageBonus(pig, 6, source),
+            "Undead must be more vulnerable to holy damage");
         test.succeed();
     }
 

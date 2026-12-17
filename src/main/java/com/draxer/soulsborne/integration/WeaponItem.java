@@ -91,7 +91,10 @@ public final class WeaponItem extends Item {
         int reinforcement = reinforcement(held);
         double total = 0;
         for (var type : WeaponProfile.DamageType.values()) {
-            total += damage(type, state, twoHanded, affinity, reinforcement);
+            double channelDamage = damage(type, state, twoHanded, affinity, reinforcement);
+            if (channelDamage > 0) {
+                total += channelDamage * WeaponResistances.multiplier(target, type);
+            }
         }
         double extra = total - profile.baseDamage();
         float charge = player.getAttackStrengthScale(0.5f);
