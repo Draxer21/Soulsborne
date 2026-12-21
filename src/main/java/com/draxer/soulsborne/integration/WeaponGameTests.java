@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -31,6 +32,7 @@ public final class WeaponGameTests {
         TESTS.register("elemental_resistances", () -> WeaponGameTests::checkElementalResistances);
         TESTS.register("heavy_attack", () -> WeaponGameTests::checkHeavyAttack);
         TESTS.register("light_combo", () -> WeaponGameTests::checkLightCombo);
+        TESTS.register("weapon_posture", () -> WeaponGameTests::checkPosture);
     }
 
     private WeaponGameTests() {}
@@ -180,6 +182,35 @@ public final class WeaponGameTests {
             CombatEvents.tick(player, PlayerData.read(player));
         }
         return health - target.getHealth();
+    }
+
+    private static void checkPosture(GameTestHelper test) {
+        var player = testAttacker(test, true, 1);
+        var weapon = stack(WeaponCatalog.LONGSWORD);
+        player.setItemSlot(EquipmentSlot.MAINHAND, weapon);
+        var target = test.spawn(EntityTypes.ZOMBIE, new Vec3(1.5, 1, 2.5));
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+        target.setHealth(40);
+        float first = comboHit(player, target, 12);
+        test.assertTrue(first > 0 && WeaponPosture.multiplier(target) == 1, "One heavy longsword hit must leave guard intact");
+
+        target.tickCount += 12;
+        target.setInvulnerable(true);
+        test.assertTrue(comboHit(player, target, 12) == 0, "Invulnerable target must take no damage");
+        test.assertTrue(WeaponPosture.multiplier(target) == 1, "A hit without health damage must not break guard");
+
+        target.tickCount += 12;
+        target.setInvulnerable(false);
+        float second = comboHit(player, target, 12);
+        test.assertTrue(Math.abs(second - first) < 1e-5, "Breaking hit must use pre-break damage");
+        test.assertTrue(WeaponPosture.multiplier(target) == 1.20, "Two confirmed heavy hits must break zombie guard");
+
+        target.tickCount += 12;
+        float exposed = comboHit(player, target, 12);
+        test.assertTrue(exposed > second, "A follow-up during the opening must deal extra damage");
+        target.tickCount += 18;
+        test.assertTrue(WeaponPosture.multiplier(target) == 1, "Opening must expire after 30 target ticks");
+        test.succeed();
     }
 
     private static FakePlayer testAttacker(GameTestHelper test, boolean crouching, float charge) {

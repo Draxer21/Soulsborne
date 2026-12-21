@@ -19,5 +19,6 @@
   "item.soulsborne.hand_axe": "Hand Axe",
   "item.soulsborne.mace": "Mace",
   "item.soulsborne.morning_star": "Morning Star",
-  "message.soulsborne.weapon_requirements": "Weapon requirements not met. Use /soulsborne weapon."
+  "message.soulsborne.weapon_requirements": "Weapon requirements not met. Use /soulsborne weapon.",
+  "message.soulsborne.posture_broken": "Posture broken: %s"
 }

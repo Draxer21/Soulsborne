@@ -15,6 +15,7 @@ public final class Soulsborne {
         NeoForge.EVENT_BUS.addListener(CombatEvents::critical);
         NeoForge.EVENT_BUS.addListener(CombatEvents::damage);
         NeoForge.EVENT_BUS.addListener(WeaponCombos::confirm);
+        NeoForge.EVENT_BUS.addListener(WeaponPosture::confirm);
         NeoForge.EVENT_BUS.addListener(PlayerEvents::clonePlayer);
         NeoForge.EVENT_BUS.addListener(PlayerEvents::death);
         NeoForge.EVENT_BUS.addListener(PlayerCommands::register);

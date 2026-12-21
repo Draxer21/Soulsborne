@@ -7,7 +7,7 @@ Minecraft 26.2 / NeoForge 26.2.0.95 / Java 25 / ModDevGradle 2.0.150.
 - `/soulsborne weapon` muestra los requisitos y grados de escalado del arma en la mano principal. El servidor comprueba los requisitos antes de gastar aguante. En creativo se pueden usar todas las armas para probarlas.
 - `/soulsborne weapon grip` alterna el agarre con la mano secundaria vacía. A dos manos, la Fuerza efectiva aumenta un 50 % y el coste de aguante un 25 %, redondeado hacia arriba. Al cambiar de arma o llenar la mano secundaria se pierde el agarre. El cambio es mecánico y usa la pose de mano estándar.
 - `/soulsborne weapon reinforce` refuerza el arma en la mano principal cerca de la última hoguera visitada. Cada nivel otorga 8 % de daño de arma adicional. El coste sube de 100 a 500 almas y el nivel se guarda en la pieza hasta +5.
-- El motor calcula seis canales y grados de escalado E–S. El catálogo inicial parte con daño físico y se puede infundir en una hoguera. El daño de postura está definido en las fichas para integrarlo al sistema de postura.
+- El motor calcula seis canales y grados de escalado E–S. El catálogo inicial parte con daño físico y se puede infundir en una hoguera. Cada arma tiene un valor propio de daño de postura.
 - Los modelos de mano y los iconos de las 16 armas son recursos nuevos del mod.
 
 - `/soulsborne weapon affinity standard|magic|fire|lightning|holy|dark` cambia la afinidad de la pieza equipada en la última hoguera encendida. Aplicar una afinidad elemental cuesta 150 almas y volver a estándar es gratis. Los refuerzos se conservan.
@@ -26,6 +26,8 @@ Las resistencias iniciales se pueden ampliar con etiquetas de tipos de entidad e
 - Para dar un golpe pesado, agáchate y ataca con el indicador de ataque lleno. El golpe aplica un 35 % más de daño de arma por un 50 % más de aguante, redondeado hacia arriba, y tiene un mínimo de 12 ticks de recuperación. Un ataque antes de llenar el indicador se procesa como golpe ligero, incluso al agacharte. Si falta aguante para un pesado, el golpe se cancela.
 
 - Encadena tres golpes ligeros con el indicador lleno, la misma arma y el mismo objetivo. Los dos primeros deben quitar salud para habilitar el tercero, que causa un 25 % más de daño de arma. Tras cada golpe hay una ventana de una recarga de arma más 12 ticks. Rodar, cambiar de arma u objetivo, o ejecutar un golpe pesado reinicia la cadena.
+
+- Los golpes de arma que quitan salud a una criatura acumulan daño de postura. Los pesados aplican el 175 % del valor de postura del arma y los ligeros se ajustan a la carga. El umbral aumenta con la salud máxima de la criatura. Al romper su postura aparece un aviso y la criatura recibe un 20 % más de daño de arma durante 30 ticks. La postura se recupera tras 60 ticks sin golpes confirmados. La ventana modifica el daño recibido y permite que la criatura siga moviéndose y atacando.
 
 ### Compilar y probar esta versión
 

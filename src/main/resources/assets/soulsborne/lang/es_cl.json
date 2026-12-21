@@ -19,5 +19,6 @@
   "item.soulsborne.hand_axe": "Hacha de mano",
   "item.soulsborne.mace": "Maza",
   "item.soulsborne.morning_star": "Lucero del alba",
-  "message.soulsborne.weapon_requirements": "No cumples los requisitos del arma. Usa /soulsborne weapon."
+  "message.soulsborne.weapon_requirements": "No cumples los requisitos del arma. Usa /soulsborne weapon.",
+  "message.soulsborne.posture_broken": "Postura rota: %s"
 }

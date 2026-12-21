@@ -103,6 +103,7 @@ public final class CombatEvents {
         } else {
             PlayerData.write(p, state);
             WeaponCombos.begin(p, event.getTarget(), attack);
+            WeaponPosture.begin(p, event.getTarget(), attack);
         }
     }
 
