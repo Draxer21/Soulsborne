@@ -1,6 +1,9 @@
 package com.draxer.soulsborne.integration;
 
 import com.draxer.soulsborne.core.*;
+import com.draxer.soulsborne.network.Packets;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
@@ -104,6 +107,10 @@ public final class CombatEvents {
             PlayerData.write(p, state);
             WeaponCombos.begin(p, event.getTarget(), attack);
             WeaponPosture.begin(p, event.getTarget(), attack);
+            if (stack.getItem() instanceof WeaponItem && !(p instanceof FakePlayer)) {
+                var motion = attack == WeaponAttack.HEAVY ? WeaponMotion.HEAVY : WeaponMotion.LIGHT;
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Packets.AttackMotion(p.getId(), motion));
+            }
         }
     }
 

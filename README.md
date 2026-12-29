@@ -29,6 +29,8 @@ Las resistencias iniciales se pueden ampliar con etiquetas de tipos de entidad e
 
 - Los golpes de arma que quitan salud a una criatura acumulan daño de postura. Los pesados aplican el 175 % del valor de postura del arma y los ligeros se ajustan a la carga. El umbral aumenta con la salud máxima de la criatura. Al romper su postura aparece un aviso y la criatura recibe un 20 % más de daño de arma durante 30 ticks. La postura se recupera tras 60 ticks sin golpes confirmados. Durante la apertura puedes ejecutar un remate con un golpe pesado. El remate aplica un multiplicador de postura de ×1,50 en lugar de ×1,20, además del multiplicador propio del golpe pesado. El remate consume la apertura solo si quita salud. Los golpes ligeros conservan el bono normal y dejan la apertura disponible. La criatura puede seguir moviéndose y atacando.
 
+- Las armas de Soulsborne tienen una primera animación en tercera persona. El servidor sincroniza el movimiento con el atacante y quienes lo ven. El ligero tiene un arco rápido de 6 ticks y el pesado un giro de torso de 12 ticks. Es un ajuste de la pose del avatar de Minecraft en fase de golpe y recuperación. La preparación previa al impacto, las poses a dos manos y la primera persona quedan para otra iteración. Usa la misma compilación en cliente y servidor.
+
 ### Compilar y probar esta versión
 
 En Windows ejecuta `.\gradlew.bat build` y `.\gradlew.bat runClient` desde un JDK 25. En Linux o macOS usa `./gradlew`. El Wrapper fija Gradle 9.2.1. GitHub Actions ejecuta las pruebas Java, compila el JAR y arranca un servidor dedicado local antes de publicar el artefacto. El JAR va en `mods/` en un perfil NeoForge 26.2.0.95.

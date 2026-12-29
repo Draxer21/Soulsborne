@@ -68,6 +68,10 @@ public class WeaponProfileTest {
         check(!heavySession.attack(heavyPlayer, 7));
         heavySession.tick();
         check(heavySession.attack(heavyPlayer, 7));
+        check(WeaponMotion.LIGHT.sample(0).swing() == 0);
+        check(WeaponMotion.HEAVY.sample(12).swing() == 1);
+        check(WeaponMotion.HEAVY.sample(3).torsoYaw() > WeaponMotion.LIGHT.sample(3).torsoYaw());
+        check(WeaponMotion.HEAVY.sample(12).torsoYaw() == 0);
         System.out.println("WeaponProfileTest OK");
     }
 
