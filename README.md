@@ -27,7 +27,7 @@ Las resistencias iniciales se pueden ampliar con etiquetas de tipos de entidad e
 
 - Encadena tres golpes ligeros con el indicador lleno, la misma arma y el mismo objetivo. Los dos primeros deben quitar salud para habilitar el tercero, que causa un 25 % más de daño de arma. Tras cada golpe hay una ventana de una recarga de arma más 12 ticks. Rodar, cambiar de arma u objetivo, o ejecutar un golpe pesado reinicia la cadena.
 
-- Los golpes de arma que quitan salud a una criatura acumulan daño de postura. Los pesados aplican el 175 % del valor de postura del arma y los ligeros se ajustan a la carga. El umbral aumenta con la salud máxima de la criatura. Al romper su postura aparece un aviso y la criatura recibe un 20 % más de daño de arma durante 30 ticks. La postura se recupera tras 60 ticks sin golpes confirmados. La ventana modifica el daño recibido y permite que la criatura siga moviéndose y atacando.
+- Los golpes de arma que quitan salud a una criatura acumulan daño de postura. Los pesados aplican el 175 % del valor de postura del arma y los ligeros se ajustan a la carga. El umbral aumenta con la salud máxima de la criatura. Al romper su postura aparece un aviso y la criatura recibe un 20 % más de daño de arma durante 30 ticks. La postura se recupera tras 60 ticks sin golpes confirmados. Durante la apertura puedes ejecutar un remate con un golpe pesado. El remate aplica un multiplicador de postura de ×1,50 en lugar de ×1,20, además del multiplicador propio del golpe pesado. El remate consume la apertura solo si quita salud. Los golpes ligeros conservan el bono normal y dejan la apertura disponible. La criatura puede seguir moviéndose y atacando.
 
 ### Compilar y probar esta versión
 

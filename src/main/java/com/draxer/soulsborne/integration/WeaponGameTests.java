@@ -192,24 +192,47 @@ public final class WeaponGameTests {
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
         target.setHealth(40);
         float first = comboHit(player, target, 12);
-        test.assertTrue(first > 0 && WeaponPosture.multiplier(target) == 1, "One heavy longsword hit must leave guard intact");
+        test.assertTrue(first > 0 && WeaponPosture.multiplier(player, target) == 1, "One heavy longsword hit must leave guard intact");
 
         target.tickCount += 12;
         target.setInvulnerable(true);
         test.assertTrue(comboHit(player, target, 12) == 0, "Invulnerable target must take no damage");
-        test.assertTrue(WeaponPosture.multiplier(target) == 1, "A hit without health damage must not break guard");
+        test.assertTrue(WeaponPosture.multiplier(player, target) == 1, "A hit without health damage must not break guard");
 
         target.tickCount += 12;
         target.setInvulnerable(false);
         float second = comboHit(player, target, 12);
         test.assertTrue(Math.abs(second - first) < 1e-5, "Breaking hit must use pre-break damage");
-        test.assertTrue(WeaponPosture.multiplier(target) == 1.20, "Two confirmed heavy hits must break zombie guard");
+        test.assertTrue(WeaponPosture.multiplier(player, target) == 1.20, "Two confirmed heavy hits must break zombie guard");
+
+        var light = testAttacker(test, false, 1);
+        target.tickCount += 6;
+        test.assertTrue(comboHit(light, target, 12) > 0, "A light attack must still land during the opening");
+        test.assertTrue(WeaponPosture.multiplier(player, target) == 1.20, "A light hit must leave the opening available");
+
+        target.tickCount += 6;
+        target.setInvulnerable(true);
+        test.assertTrue(comboHit(player, target, 12) == 0, "A blocked heavy attack must deal no health damage");
+        test.assertTrue(WeaponPosture.multiplier(player, target) == 1.20, "A blocked heavy attack must preserve the opening");
 
         target.tickCount += 12;
-        float exposed = comboHit(player, target, 12);
-        test.assertTrue(exposed > second, "A follow-up during the opening must deal extra damage");
-        target.tickCount += 18;
-        test.assertTrue(WeaponPosture.multiplier(target) == 1, "Opening must expire after 30 target ticks");
+        target.setInvulnerable(false);
+        target.setHealth(40);
+        float riposte = comboHit(player, target, 12);
+        test.assertTrue(riposte > second, "A confirmed heavy riposte must deal extra damage");
+        test.assertTrue(WeaponPosture.multiplier(player, target) == 1, "A heavy riposte must consume the opening");
+        target.setHealth(40);
+        var state = PlayerData.read(player);
+        state.rest();
+        PlayerData.write(player, state);
+
+        target.tickCount += 12;
+        comboHit(player, target, 12);
+        target.tickCount += 12;
+        comboHit(player, target, 12);
+        test.assertTrue(WeaponPosture.multiplier(player, target) == 1.20, "A fresh guard break must open another window");
+        target.tickCount += 30;
+        test.assertTrue(WeaponPosture.multiplier(player, target) == 1, "An unused opening must expire after 30 target ticks");
         test.succeed();
     }
 

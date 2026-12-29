@@ -16,11 +16,16 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 public final class WeaponPosture {
     private static final int BREAK_TICKS = 30;
     private static final double OPEN_GUARD_MULTIPLIER = 1.20;
+    private static final double RIPOSTE_MULTIPLIER = 1.50;
     private static final int FULL_RECOVERY_TICKS = 160;
     private static final WeakHashMap<Mob, Guard> GUARDS = new WeakHashMap<>();
     private static final WeakHashMap<ServerPlayer, Strike> STRIKES = new WeakHashMap<>();
 
-    private record Strike(ItemStack weapon, UUID target, int tick, double postureDamage) {}
+    private record Strike(ItemStack weapon, UUID target, int tick, double postureDamage, boolean heavy) {
+        boolean matches(ServerPlayer player, Entity entity) {
+            return weapon == player.getMainHandItem() && tick == player.tickCount && target.equals(entity.getUUID());
+        }
+    }
 
     private static final class Guard {
         final Combat.Posture posture;
@@ -50,7 +55,8 @@ public final class WeaponPosture {
 
         float charge = player.getAttackStrengthScale(0.5f);
         double strength = attack == WeaponAttack.HEAVY ? 1.75 : 0.2 + 0.8 * charge * charge;
-        STRIKES.put(player, new Strike(stack, target.getUUID(), player.tickCount, weapon.profile().posture() * strength));
+        STRIKES.put(player, new Strike(stack, target.getUUID(), player.tickCount,
+            weapon.profile().posture() * strength, attack == WeaponAttack.HEAVY));
     }
 
     public static void confirm(LivingDamageEvent.Post event) {
@@ -59,25 +65,39 @@ public final class WeaponPosture {
             || !source.is(DamageTypes.PLAYER_ATTACK)) return;
 
         var strike = STRIKES.get(player);
-        if (strike == null || strike.weapon() != player.getMainHandItem() || strike.tick() != player.tickCount
-            || !strike.target().equals(target.getUUID())) return;
+        if (strike == null || !strike.matches(player, target)) return;
         STRIKES.remove(player);
-        if (event.getHealthDamage() <= 0 || !target.isAlive()) return;
+        if (event.getHealthDamage() <= 0) return;
 
-        var guard = GUARDS.computeIfAbsent(target, Guard::new);
-        guard.advance(target.tickCount);
-        if (guard.breakTicks == 0 && guard.posture.hit(strike.postureDamage())) {
+        var guard = GUARDS.get(target);
+        if (guard != null) {
+            guard.advance(target.tickCount);
+            if (guard.breakTicks > 0) {
+                if (strike.heavy()) guard.breakTicks = 0;
+                return;
+            }
+        }
+        if (!target.isAlive()) return;
+        if (guard == null) {
+            guard = new Guard(target);
+            GUARDS.put(target, guard);
+        }
+        if (guard.posture.hit(strike.postureDamage())) {
             guard.breakTicks = BREAK_TICKS;
             player.connection.send(new ClientboundSetActionBarTextPacket(
                 Component.translatable("message.soulsborne.posture_broken", target.getDisplayName())));
         }
     }
 
-    static double multiplier(Entity target) {
+    static double multiplier(ServerPlayer player, Entity target) {
         if (!(target instanceof Mob mob)) return 1;
         var guard = GUARDS.get(mob);
         if (guard == null) return 1;
         guard.advance(mob.tickCount);
-        return guard.breakTicks > 0 ? OPEN_GUARD_MULTIPLIER : 1;
+        if (guard.breakTicks == 0) return 1;
+
+        var strike = STRIKES.get(player);
+        return strike != null && strike.heavy() && strike.matches(player, target)
+            ? RIPOSTE_MULTIPLIER : OPEN_GUARD_MULTIPLIER;
     }
 }
