@@ -1,5 +1,6 @@
 package com.draxer.soulsborne.network;
 import com.draxer.soulsborne.core.HudState;
+import com.draxer.soulsborne.core.WeaponMotion;
 import com.draxer.soulsborne.integration.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.FriendlyByteBuf;
@@ -22,10 +23,28 @@ public final class Packets {
         }, b->new Status(new HudState(b.readFloat(),b.readFloat(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarInt(),b.readVarLong(),b.readVarInt(),b.readDouble(),b.readDouble(),b.readVarInt())));
         public Type<Status> type(){return TYPE;}
     }
+    public record AttackMotion(int entityId, WeaponMotion motion) implements CustomPacketPayload {
+        public static final Type<AttackMotion> TYPE =
+            new Type<>(Identifier.fromNamespaceAndPath("soulsborne", "attack_motion"));
+        public static final StreamCodec<FriendlyByteBuf, AttackMotion> CODEC = StreamCodec.of(
+            (buf, value) -> {
+                buf.writeVarInt(value.entityId());
+                buf.writeBoolean(value.motion() == WeaponMotion.HEAVY);
+            },
+            buf -> new AttackMotion(buf.readVarInt(), buf.readBoolean() ? WeaponMotion.HEAVY : WeaponMotion.LIGHT)
+        );
+
+        @Override
+        public Type<AttackMotion> type() {
+            return TYPE;
+        }
+    }
+
     private static final WeakHashMap<ServerPlayer,Integer> LAST=new WeakHashMap<>();
     public static void register(RegisterPayloadHandlersEvent e){
-        var r=e.registrar("1");
+        var r=e.registrar("2");
         r.playToClient(Status.TYPE,Status.CODEC);
+        r.playToClient(AttackMotion.TYPE, AttackMotion.CODEC);
         r.playToServer(Action.TYPE,Action.CODEC,(a,c)->{
             if(!(c.player() instanceof ServerPlayer p)||!p.isAlive()||p.isSpectator()||a.code<0||a.code>4)return;
             Integer last=LAST.get(p);if(last!=null && p.tickCount-last<4)return;

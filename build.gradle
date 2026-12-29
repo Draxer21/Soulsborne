@@ -1,9 +1,25 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.150' }
 group = 'com.draxer.soulsborne'
-version = '0.0.5.1-alpha'
+version = '0.0.6-alpha'
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 neoForge {
     version = '26.2.0.95'
-    runs { client { client() }; server { server(); programArgument '--nogui' } }
+    runs {
+        client { client() }
+        server {
+            server()
+            gameDirectory = project.file('runs/server')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('runs/game-tests')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'soulsborne'
+        }
+    }
     mods { soulsborne { sourceSet(sourceSets.main) } }
+}
+
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
 }

@@ -13,8 +13,12 @@ public final class CombatSession {
         dodge = candidate; elapsed = 0; return true;
     }
     public boolean attack(PlayerState state, int cost) {
-        if (rolling() || attackCooldown > 0 || !state.spendStamina(cost)) return false;
-        attackCooldown = 6; return true;
+        return attack(state, cost, WeaponAttack.LIGHT);
+    }
+    public boolean attack(PlayerState state, int cost, WeaponAttack attack) {
+        if (rolling() || attackCooldown > 0 || !state.spendStamina(attack.staminaCost(cost))) return false;
+        attackCooldown = attack.recoveryTicks();
+        return true;
     }
     public boolean block(PlayerState state, int cost) {
         return !rolling() && state.spendStamina(cost);

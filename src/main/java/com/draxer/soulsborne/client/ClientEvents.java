@@ -28,7 +28,14 @@ public final class ClientEvents {
         e.register(dodge);e.register(estus);e.register(hud);
     }
     private static KeyMapping key(String name,int code){return new KeyMapping("key.soulsborne."+name,KeyConflictContext.IN_GAME,InputConstants.Type.KEYSYM,code,CATEGORY);}
-    @SubscribeEvent public static void packets(RegisterClientPayloadHandlersEvent e){e.register(Packets.Status.TYPE,(p,c)->{state=p.state();age=0;connection=Minecraft.getInstance().getConnection();});}
+    @SubscribeEvent public static void packets(RegisterClientPayloadHandlersEvent event) {
+        event.register(Packets.Status.TYPE, (payload, context) -> {
+            state = payload.state();
+            age = 0;
+            connection = Minecraft.getInstance().getConnection();
+        });
+        event.register(Packets.AttackMotion.TYPE, (payload, context) -> ClientWeaponMotion.receive(payload));
+    }
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();if(connection!=mc.getConnection()||mc.player==null){state=null;connection=mc.getConnection();}
         age=Math.min(100,age+1);
